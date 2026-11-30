@@ -1,6 +1,6 @@
 const products=[
 ["Моти",200,"desserts","moti"],["Бенто-торт S · 10 см",2000,"cakes","bento-s"],["Бенто-торт M · 12 см",2500,"cakes","bento-m"],["Торт · 1 кг",3000,"cakes","cake-1kg"],["Набор бенто + капкейки",3750,"sets","bento-set"],["Торт от 2 кг",2800,"cakes","cake-2kg"],["Печенье «Мадлен»",150,"desserts","madeleine"],["Пирожное «Картошка»",250,"desserts","potato"],["Капкейки",2100,"sets","cupcakes"],["Царский кулич",1200,"seasonal","kulich"],["Клубничная пасха",1900,"seasonal","strawberry"],["Фисташковая пасха",2000,"seasonal","pistachio"],["Новогодний бокс S",1100,"sets","box-s"],["Новогодний бокс M",1500,"sets","box-m"],["Новогодний бокс L",2300,"sets","box-l"],["Торт в кружке",2700,"cakes","mug"]];
-const params=new URLSearchParams(location.search);const selected=products.find(p=>p[0]===params.get('product'))||products[1];const isCake=selected[2]==='cakes'||selected[2]==='sets';
+const params=new URLSearchParams(location.search);const selected=products.find(p=>p[0]===params.get('product'))||products[1];const isCake=selected[2]==='cakes'||selected[0]==='Набор бенто + капкейки'||selected[0]==='Капкейки';
 const sponge=["Ванильные","Шоколадные","Красный бархат","Морковные"];
 const filling=["Сметанно-сливочный крем","Шоколадный крем","Ягодная начинка","Фисташковый крем","Карамельная начинка"];
 const designs=[["Минимализм","Чистые линии, лаконичный декор"],["Нежный","Пастельные оттенки и кремовые детали"],["Яркий","Яркие цвета и выразительные акценты"],["По референсу","Повторим идею по вашему фото"]];
