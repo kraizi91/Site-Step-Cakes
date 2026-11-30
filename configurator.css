@@ -61,3 +61,56 @@
 .config-page footer .brand span{color:#fff}
 @media(max-width:800px){.config-main{padding:46px 20px 65px}.config-layout{grid-template-columns:minmax(0,1fr);gap:16px}.config-summary{position:static;order:2}.config-form{order:1}.config-intro{margin-bottom:30px}}
 @media(max-width:600px){.config-page header{height:70px;padding:0 17px}.config-page .brand{font-size:26px;gap:9px}.config-page .brand span{font-size:15px}.config-page .brand small{font-size:8px;letter-spacing:1.5px}.config-page .top-cta{display:none}.config-page #menu{display:none}.config-main{width:100%;padding:34px 13px 50px}.config-intro{padding:0 8px;margin-bottom:25px}.config-intro>small{font-size:8px;letter-spacing:1.5px}.config-intro h1{font-size:39px;line-height:1.08;margin:12px 0}.config-intro p{font-size:11px;line-height:1.7;max-width:330px}.config-layout{gap:13px}.config-form{padding:17px 15px}.config-product{gap:13px;padding-bottom:19px}.config-product img{flex-basis:78px;width:78px;height:78px}.config-product h2{font-size:20px;line-height:1.2;margin:5px 0}.config-product small{font-size:8px;letter-spacing:1.4px}.config-product b{font-size:13px}.config-section{padding:21px 0}.section-title{gap:10px;margin-bottom:14px}.section-title>span{flex-basis:24px;font-size:19px}.section-title h3{font-size:19px}.section-title p{font-size:10px}.choice-grid{gap:7px}.choice{min-height:39px;padding:9px 11px;font-size:10px}.design-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.design-choice{min-height:72px;padding:9px;grid-template-columns:31px minmax(0,1fr);gap:3px 7px}.design-swatch{width:31px;height:31px}.design-choice b{font-size:10px}.design-choice small{font-size:8px}.field-label{font-size:10px}.config-section textarea,.form-grid input{padding:12px;font-size:11px}.form-grid{grid-template-columns:minmax(0,1fr);gap:13px}.form-grid .wide{grid-column:auto}.config-disclaimer{font-size:9px}.config-summary{padding:18px}.config-summary h2{font-size:22px}.config-page footer{padding:22px 17px;flex-wrap:wrap}.config-page footer>span{order:3;width:100%}}
+/* Mobile-first baseline: this page is intentionally independent of style.css */
+html{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden;font-size:14px;line-height:1.5}
+.config-page button,.config-page input,.config-page textarea{font:inherit}
+.config-page button{ -webkit-tap-highlight-color:transparent}
+.config-page img{max-width:100%}
+.config-page h1,.config-page h2,.config-page h3,.config-page p{overflow-wrap:break-word}
+.config-page main,.config-page header,.config-page footer{width:100%}
+.config-page .config-main{min-width:0}
+.config-page .config-layout,.config-page .config-form,.config-page .config-summary{min-width:0}
+
+/* Small-screen polish: comfortable one-column reading and touch targets */
+@media(max-width:600px){
+ .config-page header{position:relative;height:66px;padding:0 15px;gap:8px}
+ .config-page .brand{gap:8px;font-size:25px;white-space:nowrap}
+ .config-page .brand span{font-size:14px;line-height:1.2}
+ .config-page .brand small{font-size:7px;letter-spacing:1.35px}
+ .config-main{padding:28px 12px 42px}
+ .config-intro{margin:0 auto 22px;padding:0 4px}
+ .config-intro h1{font-size:clamp(32px,9vw,39px);letter-spacing:-.6px}
+ .config-intro p{font-size:11px}
+ .config-form{padding:15px 13px}
+ .config-product{align-items:center;gap:12px}
+ .config-product img{width:72px;height:72px;flex-basis:72px}
+ .config-product h2{font-size:18px}
+ .config-section{padding:19px 0}
+ .section-title{gap:8px}
+ .section-title>span{flex-basis:22px;font-size:18px}
+ .section-title h3{font-size:18px}
+ .choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .choice{width:100%;min-width:0;min-height:44px;padding:10px 8px;font-size:10px;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+ .design-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .design-choice{min-width:0;min-height:78px;grid-template-columns:28px minmax(0,1fr);padding:8px;gap:3px 7px}
+ .design-swatch{width:28px;height:28px}
+ .design-choice b{font-size:10px}
+ .design-choice small{font-size:8px}
+ .config-section textarea{min-height:88px}
+ .form-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .form-grid .wide{grid-column:auto}
+ .form-grid input{min-height:44px}
+ .config-summary{padding:17px}
+ .config-summary .btn{min-height:48px;padding:13px 10px;font-size:10px}
+ .config-page footer{gap:12px}
+}
+@media(max-width:360px){
+ .config-main{padding-left:9px;padding-right:9px}
+ .config-form{padding-left:11px;padding-right:11px}
+ .choice{font-size:9px;padding-left:5px;padding-right:5px}
+ .design-choice{grid-template-columns:24px minmax(0,1fr);padding:7px;gap:3px 6px}
+ .design-swatch{width:24px;height:24px}
+ .design-choice b{font-size:9px}
+ .design-choice small{font-size:7px}
+}
