@@ -114,3 +114,15 @@ body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden
  .design-choice b{font-size:9px}
  .design-choice small{font-size:7px}
 }
+
+/* Order submission and contact controls */
+.form-grid select{width:100%;min-width:0;min-height:44px;border:1px solid #e8dcd5;border-radius:3px;background:#fffdfa;padding:12px 14px;color:#302824;font:12px Manrope,Arial,sans-serif;outline:none}
+.form-grid select:focus{border-color:#b56d79;box-shadow:0 0 0 3px #b56d7918}
+.consent-row{display:flex;align-items:flex-start;gap:10px;margin:18px 0 0;color:#756861;font-size:10px;line-height:1.65}
+.consent-row input{flex:0 0 18px;width:18px;height:18px;margin:1px 0 0;accent-color:#a85f70}
+.consent-row a{color:#985967;text-decoration:underline;text-underline-offset:2px}
+.config-summary .btn:disabled{opacity:.65;cursor:wait}
+#form-status{overflow-wrap:anywhere}
+.vk-after-submit{display:block;margin-top:12px;padding:12px 10px;border:1px solid #b56d79;color:#75434d;text-align:center;text-decoration:none;font-size:10px;font-weight:800}
+.vk-after-submit[hidden]{display:none}
+@media(max-width:600px){.form-grid select{min-height:44px;font-size:11px}.consent-row{font-size:9px;gap:8px}.consent-row input{flex-basis:18px}}
