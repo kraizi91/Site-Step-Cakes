@@ -93,3 +93,32 @@ body.gallery-open{overflow:hidden}
  .gallery-prev{left:2px}.gallery-next{right:2px}
  .gallery-thumb{flex-basis:48px;width:48px;height:48px}
 }
+
+/* Inline Bento carousel inside the product card */
+.product-gallery{
+ position:relative;display:block;width:100%;padding:0;border:0;
+ background:#eee3db;overflow:hidden;touch-action:pan-y;
+}
+.product-gallery>img{
+ display:block;width:100%;aspect-ratio:1/1.08;object-fit:cover;
+ transition:opacity .15s ease;
+}
+.product-gallery .gallery-arrow{
+ position:absolute;top:50%;transform:translateY(-50%);
+ width:34px;height:34px;border:0;border-radius:50%;
+ background:#fffE;color:#292321;font-size:25px;line-height:1;
+ display:grid;place-items:center;cursor:pointer;z-index:1;
+}
+.product-gallery .gallery-prev{left:9px}
+.product-gallery .gallery-next{right:9px}
+.product-gallery .gallery-count{
+ position:absolute;right:10px;bottom:10px;left:auto;top:auto;
+ padding:6px 9px;border-radius:20px;
+ background:#292321c9;color:#fff;font:700 10px Manrope;
+}
+@media(max-width:600px){
+ .product-gallery>img{aspect-ratio:1/1}
+ .product-gallery .gallery-arrow{width:32px;height:32px}
+ .product-gallery .gallery-prev{left:7px}
+ .product-gallery .gallery-next{right:7px}
+}
