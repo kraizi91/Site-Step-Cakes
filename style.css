@@ -122,3 +122,7 @@ body.gallery-open{overflow:hidden}
  .product-gallery .gallery-prev{left:7px}
  .product-gallery .gallery-next{right:7px}
 }
+
+
+/* Inline product gallery: navigation by swipe only, no visible arrows */
+.product-gallery .gallery-arrow{display:none!important}
