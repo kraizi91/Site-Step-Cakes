@@ -64,3 +64,32 @@
 .config-summary>p{font-size:9px;line-height:1.6;color:#81746e}
 @media(max-width:800px){.config-layout{grid-template-columns:1fr}.config-summary{position:static;order:-1}.config-main{padding:40px 18px 65px}}
 @media(max-width:600px){.config-main{padding:35px 14px 55px}.config-form{padding:20px 16px}.config-product img{width:82px;height:82px}.config-product h2{font-size:21px}.config-summary{padding:20px}.design-grid{grid-template-columns:1fr 1fr}.design-choice{grid-template-columns:32px 1fr;padding:9px;gap:3px 7px}.design-swatch{width:32px;height:32px}.choice{padding:11px 12px}.form-grid{grid-template-columns:1fr}.form-grid .wide{grid-column:auto}}
+
+/* Bento photo gallery */
+.product-gallery{position:relative;display:block;width:100%;padding:0;border:0;background:#eee3db;cursor:pointer;overflow:hidden}
+.product-gallery img{width:100%;aspect-ratio:1/1.08;object-fit:cover;display:block;transition:transform .35s ease}
+.product-gallery:hover img{transform:scale(1.035)}
+.product-gallery span{position:absolute;right:10px;bottom:10px;padding:8px 11px;background:#292321d9;color:#fff;font:700 10px Manrope;letter-spacing:.2px}
+.gallery-modal{position:fixed;inset:0;z-index:20;background:#171312ed;display:none;align-items:center;justify-content:center;padding:22px}
+.gallery-modal.open{display:flex}
+body.gallery-open{overflow:hidden}
+.gallery-dialog{position:relative;width:min(900px,100%);height:min(92vh,900px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px}
+.gallery-main{display:block;max-width:100%;max-height:calc(100% - 105px);width:auto;height:auto;object-fit:contain;box-shadow:0 12px 50px #0006}
+.gallery-close,.gallery-arrow{position:absolute;border:0;background:#fff;color:#292321;cursor:pointer;z-index:2;display:grid;place-items:center}
+.gallery-close{right:0;top:0;width:42px;height:42px;border-radius:50%;font-size:28px;line-height:1}
+.gallery-arrow{top:45%;width:44px;height:44px;border-radius:50%;font-size:30px;line-height:1}
+.gallery-prev{left:0}.gallery-next{right:0}
+.gallery-count{color:#fff;font:600 12px Manrope}
+.gallery-thumbs{display:flex;gap:8px;max-width:100%;overflow-x:auto;padding:3px 2px 8px}
+.gallery-thumb{flex:0 0 58px;width:58px;height:58px;padding:0;border:2px solid transparent;background:transparent;opacity:.65;cursor:pointer}
+.gallery-thumb.active{border-color:#fff;opacity:1}
+.gallery-thumb img{width:100%;height:100%;object-fit:cover}
+@media(max-width:600px){
+ .gallery-modal{padding:12px}
+ .gallery-dialog{height:90vh;gap:12px}
+ .gallery-main{max-width:100%;max-height:calc(100% - 112px)}
+ .gallery-close{right:2px;top:2px;width:38px;height:38px}
+ .gallery-arrow{width:36px;height:36px;font-size:25px}
+ .gallery-prev{left:2px}.gallery-next{right:2px}
+ .gallery-thumb{flex-basis:48px;width:48px;height:48px}
+}
