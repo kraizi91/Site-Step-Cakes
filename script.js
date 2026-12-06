@@ -14,15 +14,62 @@ const cupcakesGallery=[
 "images/cupcakes/IMG_20261204_164609_678.jpg",
 "images/cupcakes/IMG_20261204_164609_685.jpg"
 ];
+const motiGallery=[
+"images/moti/IMG_20261204_164601_745.jpg",
+"images/moti/IMG_20261204_164601_754.jpg",
+"images/moti/IMG_20261204_164601_758.jpg",
+"images/moti/IMG_20261204_164601_760.jpg",
+"images/moti/IMG_20261204_164601_765.jpg",
+"images/moti/IMG_20261204_164601_766.jpg"
+];
+const bento12Gallery=[
+"images/bento-12-sm/IMG_20261206_125059_195.jpg",
+"images/bento-12-sm/IMG_20261206_125059_198.jpg",
+"images/bento-12-sm/IMG_20261206_125059_200.jpg",
+"images/bento-12-sm/IMG_20261206_125059_204.jpg",
+"images/bento-12-sm/IMG_20261206_125059_215.jpg",
+"images/bento-12-sm/IMG_20261206_125059_218.jpg",
+"images/bento-12-sm/IMG_20261206_125059_222.jpg",
+"images/bento-12-sm/IMG_20261206_125059_224.jpg",
+"images/bento-12-sm/IMG_20261206_125059_229.jpg"
+];
+const cake1kgGallery=[
+"images/cake-1kg/IMG_20261206_125347_117.jpg",
+"images/cake-1kg/IMG_20261206_125347_118.jpg",
+"images/cake-1kg/IMG_20261206_125347_119.jpg",
+"images/cake-1kg/IMG_20261206_125347_120.jpg",
+"images/cake-1kg/IMG_20261206_125347_124.jpg",
+"images/cake-1kg/IMG_20261206_125347_126.jpg"
+];
+const cake2kgGallery=[
+"images/cake-2kg/IMG_20261206_125455_144.jpg",
+"images/cake-2kg/IMG_20261206_125455_147.jpg",
+"images/cake-2kg/IMG_20261206_125455_156.jpg",
+"images/cake-2kg/IMG_20261206_125455_160.jpg",
+"images/cake-2kg/IMG_20261206_125455_161.jpg",
+"images/cake-2kg/IMG_20261206_125455_173.jpg"
+];
+const bentoSetGallery=[
+"images/bento-set/IMG_20261206_124726_912.jpg",
+"images/bento-set/IMG_20261206_124726_913.jpg",
+"images/bento-set/IMG_20261206_124726_915.jpg",
+"images/bento-set/IMG_20261206_124726_920.jpg"
+];
+const potatoGallery=[
+"images/potato/IMG_20261206_124726_926.jpg",
+"images/potato/IMG_20261206_124726_939.jpg",
+"images/potato/IMG_20261206_124726_943.jpg",
+"images/potato/IMG_20261206_124726_944.jpg"
+];
 const items=[
-["Моти",200,"desserts","Нежные рисовые пирожные с начинкой","moti"],
+["Моти",200,"desserts","Нежные рисовые пирожные с начинкой","moti",motiGallery],
 ["Бенто-торт S · 10 см",2000,"cakes","Компактный торт с индивидуальной надписью","bento-s",bentoGallery],
-["Бенто-торт M · 12 см",2500,"cakes","Больше места для любимой идеи и декора","bento-m"],
-["Торт · 1 кг",3000,"cakes","Торт с тематическим оформлением на заказ","cake-1kg"],
-["Набор бенто + капкейки",3750,"sets","Бенто-торт и капкейки в едином стиле","bento-set"],
-["Торт от 2 кг",2800,"cakes","Праздничный торт с ягодным декором","cake-2kg"],
+["Бенто-торт M · 12 см",2500,"cakes","Больше места для любимой идеи и декора","bento-m",bento12Gallery],
+["Торт · 1 кг",3000,"cakes","Торт с тематическим оформлением на заказ","cake-1kg",cake1kgGallery],
+["Набор бенто + капкейки",3750,"sets","Бенто-торт и капкейки в едином стиле","bento-set",bentoSetGallery],
+["Торт от 2 кг",2800,"cakes","Праздничный торт с ягодным декором","cake-2kg",cake2kgGallery],
 ["Печенье «Мадлен»",150,"desserts","Нежное печенье в форме ракушек","madeleine"],
-["Пирожное «Картошка»",250,"desserts","Шоколадное пирожное с ягодным декором","potato"],
+["Пирожное «Картошка»",250,"desserts","Шоколадное пирожное с ягодным декором","potato",potatoGallery],
 ["Капкейки",2100,"sets","Капкейки с кремом, ягодами и декором","cupcakes",cupcakesGallery],
 ["Царский кулич",1200,"seasonal","Праздничный кулич с нарядным оформлением","kulich"],
 ["Клубничная пасха",1900,"seasonal","Яркая клубничная пасха","strawberry"],
