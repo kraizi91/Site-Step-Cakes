@@ -13,7 +13,8 @@ const cupcakesGallery=[
 "images/cupcakes/IMG_20261204_164609_676.jpg",
 "images/cupcakes/IMG_20261204_164609_678.jpg",
 "images/cupcakes/IMG_20261204_164609_685.jpg"
-];\nconst items=[
+];
+const items=[
 ["Моти",200,"desserts","Нежные рисовые пирожные с начинкой","moti"],
 ["Бенто-торт S · 10 см",2000,"cakes","Компактный торт с индивидуальной надписью","bento-s",bentoGallery],
 ["Бенто-торт M · 12 см",2500,"cakes","Больше места для любимой идеи и декора","bento-m"],
