@@ -7,7 +7,13 @@ const bentoGallery=[
 "images/bento-10-sm/IMG_20261204_164313_450.jpg",
 "images/bento-10-sm/IMG_20261204_164313_452.jpg"
 ];
-const cupcakesGallery=[\n"images/cupcakes/IMG_20261204_164609_673.jpg",\n"images/cupcakes/IMG_20261204_164609_674.jpg",\n"images/cupcakes/IMG_20261204_164609_676.jpg",\n"images/cupcakes/IMG_20261204_164609_678.jpg",\n"images/cupcakes/IMG_20261204_164609_685.jpg"\n];\nconst items=[
+const cupcakesGallery=[
+"images/cupcakes/IMG_20261204_164609_673.jpg",
+"images/cupcakes/IMG_20261204_164609_674.jpg",
+"images/cupcakes/IMG_20261204_164609_676.jpg",
+"images/cupcakes/IMG_20261204_164609_678.jpg",
+"images/cupcakes/IMG_20261204_164609_685.jpg"
+];\nconst items=[
 ["Моти",200,"desserts","Нежные рисовые пирожные с начинкой","moti"],
 ["Бенто-торт S · 10 см",2000,"cakes","Компактный торт с индивидуальной надписью","bento-s",bentoGallery],
 ["Бенто-торт M · 12 см",2500,"cakes","Больше места для любимой идеи и декора","bento-m"],
