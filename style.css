@@ -169,3 +169,45 @@ body.gallery-open{overflow:hidden}
  .promo-caption p{font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.promo-track{scroll-behavior:auto}}
+
+
+/* One current seasonal feature — New Year */
+.promotions{padding:76px 8% 78px;background:#f1e9e1;overflow:hidden}
+.promotions-heading{max-width:680px;margin:0 auto 34px;text-align:center}
+.promotions-heading small{font-size:10px;letter-spacing:2px;font-weight:800;color:#987d78}
+.promotions-heading h2{font:500 clamp(34px,4vw,50px)/1.12 'Playfair Display';margin:13px 0}
+.promotions-heading h2 em{color:#a76d76}
+.promotions-heading p{font-size:12px;line-height:1.85;color:var(--muted);max-width:510px;margin:0 auto}
+.promo-slide--single{width:min(590px,100%);margin:0 auto}
+.promo-art{height:390px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:12px solid #fffaf5;box-shadow:0 16px 38px #59483b18}
+.promo-art:before{content:"";position:absolute;width:72%;aspect-ratio:1;border:1px solid #ffffffaa;border-radius:50%;box-shadow:0 0 0 22px #ffffff20,0 0 0 48px #ffffff18,0 0 0 78px #ffffff12}
+.promo-art:after{content:"";position:absolute;inset:14px;border:1px solid #ffffff80;pointer-events:none}
+.promo-art--newyear{background:radial-gradient(circle at 50% 46%,#fff8ed 0 27%,transparent 27.5%),linear-gradient(145deg,#d9e0d4 0%,#b5c7b7 48%,#879d8e 100%)}
+.promo-spark,.promo-art-icon,.promo-art-title,.promo-art-sub,.ny-branch,.ny-ornaments{position:relative;z-index:1}
+.promo-spark{font-size:19px;letter-spacing:8px;color:#fff9e9;margin-bottom:12px}
+.promo-art-icon{font-size:52px;line-height:1;color:#b58a54;text-shadow:0 2px 0 #fff8}
+.promo-art-title{font:italic 500 46px/1.04 'Playfair Display';color:#35483d;margin-top:12px;text-shadow:0 1px #fff9}
+.promo-art-sub{font:800 8px Manrope;letter-spacing:2px;color:#6b6250;margin-top:23px}
+.ny-branch{position:absolute;top:24px;color:#f8f2e7;font-size:23px;letter-spacing:4px;writing-mode:vertical-rl;opacity:.9}
+.ny-branch--left{left:20px;transform:rotate(25deg)}
+.ny-branch--right{right:20px;transform:rotate(-25deg)}
+.ny-ornaments{position:absolute;bottom:25px;color:#fff7e7;font-size:19px;letter-spacing:7px}
+.promo-caption{padding:20px 10px 0;text-align:center}
+.promo-caption>span{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#9a7a5b}
+.promo-caption h3{font:500 25px/1.2 'Playfair Display';margin:9px 0}
+.promo-caption p{font-size:12px;line-height:1.8;color:#81766f;margin:0 auto;max-width:560px}
+.promo-track,.promo-hint{display:none!important}
+@media(max-width:600px){
+ .promotions{padding:58px 6% 55px}
+ .promotions-heading{margin-bottom:24px}
+ .promotions-heading h2{font-size:35px}
+ .promo-art{height:320px;border-width:9px}
+ .promo-art-title{font-size:39px}
+ .promo-caption{padding:16px 3px 0}
+ .promo-caption h3{font-size:22px}
+ .promo-caption p{font-size:11px;line-height:1.75}
+ .ny-branch{font-size:18px;top:17px}
+ .ny-branch--left{left:10px}
+ .ny-branch--right{right:10px}
+}
+@media(prefers-reduced-motion:reduce){.promotions *{scroll-behavior:auto}}
