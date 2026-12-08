@@ -81,7 +81,7 @@ function editProduct(product) {
   $('product-form').hidden = false; $('product-form-title').textContent = 'Редактировать товар';
   $('product-id').value = product.id; $('product-name').value = product.name; $('product-price').value = product.price;
   $('product-category').value = product.category; $('product-order').value = product.sort_order || 0;
-  $('product-description').value = product.description || ''; $('product-active').checked = product.active;
+  $('product-description').value = product.description || ''; $('product-active').checked = product.active; $('product-images').value = '';
   $('product-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 function resetProductForm() { $('product-form').reset(); $('product-id').value = ''; $('product-active').checked = true; $('product-form').hidden = true; message('product-message',''); }
@@ -91,10 +91,30 @@ $('product-form').addEventListener('submit', async event => {
   event.preventDefault();
   const id = $('product-id').value;
   const item = { name:$('product-name').value.trim(), price:Number($('product-price').value), category:$('product-category').value, sort_order:Number($('product-order').value)||0, description:$('product-description').value.trim(), active:$('product-active').checked };
-  const query = id ? supabase.from('products').update(item).eq('id',id) : supabase.from('products').insert(item);
-  const { error } = await query;
-  if (error) { message('product-message','Не удалось сохранить товар: '+error.message); return; }
-  resetProductForm(); await loadProducts(); message('global-message','Товар сохранён.');
+  let productId = id;
+  if (id) {
+    const { error } = await supabase.from('products').update(item).eq('id',id);
+    if (error) { message('product-message','Не удалось сохранить товар: '+error.message); return; }
+  } else {
+    const { data, error } = await supabase.from('products').insert(item).select('id').single();
+    if (error) { message('product-message','Не удалось создать товар: '+error.message); return; }
+    productId = data.id;
+  }
+  const files = Array.from($('product-images').files || []);
+  for (const file of files) {
+    if (!['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 8*1024*1024) {
+      message('product-message','Фото должны быть JPG, PNG или WebP размером до 8 МБ. Товар сохранён, неподходящие фото пропущены.');
+      continue;
+    }
+    const safeName=file.name.toLowerCase().replace(/[^a-z0-9._-]/g,'-');
+    const path='products/'+productId+'/'+crypto.randomUUID()+'-'+safeName;
+    const upload=await supabase.storage.from('stepcakes-images').upload(path,file,{upsert:false});
+    if (upload.error) { message('product-message','Товар сохранён, но фото загрузить не удалось: '+upload.error.message); continue; }
+    const image_url=supabase.storage.from('stepcakes-images').getPublicUrl(path).data.publicUrl;
+    const { error: imageError } = await supabase.from('product_images').insert({product_id:productId,image_url,sort_order:0});
+    if (imageError) message('product-message','Товар сохранён, но запись фотографии не удалась: '+imageError.message);
+  }
+  resetProductForm(); await loadProducts(); message('global-message','Товар сохранён. Фото добавлены в галерею данных.');
 });
 async function toggleProduct(product) {
   const { error } = await supabase.from('products').update({active:!product.active}).eq('id',product.id);
