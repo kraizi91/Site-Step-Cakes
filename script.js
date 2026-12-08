@@ -74,30 +74,6 @@ const items=[
 ["Фисташковая пасха",2000,"seasonal","Фисташковая пасха с декором","pistachio"],
 ["Торт в кружке",2700,"cakes","Торт в оригинальной подарочной подаче","mug"]];
 
-/* Seasonal promotions carousel: automatic, swipeable, no controls */
-const promoTrack=document.querySelector('.promo-track');
-if(promoTrack){
-  const promoSlides=[...promoTrack.querySelectorAll('.promo-slide')];
-  let promoIndex=0;
-  let promoTimer=null;
-  const promoStep=()=>{
-    if(!promoSlides.length)return;
-    promoIndex=(promoIndex+1)%promoSlides.length;
-    promoTrack.scrollTo({left:promoSlides[promoIndex].offsetLeft-promoTrack.offsetLeft,behavior:'smooth'});
-  };
-  const promoStart=()=>{
-    if(promoTimer||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    promoTimer=setInterval(promoStep,5200);
-  };
-  const promoStop=()=>{if(promoTimer){clearInterval(promoTimer);promoTimer=null;}};
-  promoTrack.addEventListener('touchstart',()=>{promoStop();},{passive:true});
-  promoTrack.addEventListener('touchend',()=>{promoStart();},{passive:true});
-  promoTrack.addEventListener('mouseenter',promoStop);
-  promoTrack.addEventListener('mouseleave',promoStart);
-  document.addEventListener('visibilitychange',()=>document.hidden?promoStop():promoStart());
-  promoStart();
-}
-
 const grid=document.querySelector('#products');
 function render(f='all'){
 grid.innerHTML=items.filter(x=>f==='all'||x[2]===f).map(x=>{
