@@ -70,9 +70,7 @@ const items=[
 ["Торт от 2 кг",2800,"cakes","Праздничный торт с ягодным декором","cake-2kg",cake2kgGallery],
 ["Пирожное «Картошка»",250,"desserts","Шоколадное пирожное с ягодным декором","potato",potatoGallery],
 ["Капкейки",2100,"sets","Капкейки с кремом, ягодами и декором","cupcakes",cupcakesGallery],
-["Клубничная пасха",1900,"seasonal","Яркая клубничная пасха","strawberry"],
-["Фисташковая пасха",2000,"seasonal","Фисташковая пасха с декором","pistachio"],
-["Торт в кружке",2700,"cakes","Торт в оригинальной подарочной подаче","mug"]];
+];
 
 const grid=document.querySelector('#products');
 function render(f='all'){
