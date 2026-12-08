@@ -126,3 +126,46 @@ body.gallery-open{overflow:hidden}
 
 /* Inline product gallery: navigation by swipe only, no visible arrows */
 .product-gallery .gallery-arrow{display:none!important}
+
+
+/* Editorial seasonal promotion slider */
+.promotions{padding:76px 8% 68px;background:#f2e7e1;overflow:hidden}
+.promotions-heading{max-width:680px;margin:0 auto 30px;text-align:center}
+.promotions-heading small{font-size:10px;letter-spacing:2px;font-weight:800;color:#987d78}
+.promotions-heading h2{font:500 clamp(31px,4vw,48px)/1.12 'Playfair Display';margin:13px 0}
+.promotions-heading h2 em{color:var(--rose)}
+.promotions-heading p{font-size:12px;line-height:1.8;color:var(--muted);max-width:500px;margin:0 auto}
+.promo-track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 14px;overscroll-behavior-x:contain}
+.promo-track::-webkit-scrollbar{display:none}
+.promo-slide{flex:0 0 min(340px,31vw);min-width:0;scroll-snap-align:center}
+.promo-art{height:310px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:10px solid #fff9f5;box-shadow:0 12px 30px #78584b12}
+.promo-art:before{content:"";position:absolute;width:78%;aspect-ratio:1;border:1px solid #ffffff99;border-radius:50%;box-shadow:0 0 0 22px #ffffff25,0 0 0 48px #ffffff18}
+.promo-art:after{content:"";position:absolute;inset:13px;border:1px solid #ffffff70;pointer-events:none}
+.promo-art--newyear{background:radial-gradient(circle at 50% 40%,#fff5ed 0 22%,transparent 23%),linear-gradient(145deg,#d9b6b5,#a96f79)}
+.promo-art--love{background:radial-gradient(circle at 50% 45%,#fff6f1 0 24%,transparent 25%),linear-gradient(145deg,#eac8c7,#c17b8a)}
+.promo-art--spring{background:radial-gradient(circle at 50% 43%,#fff9ee 0 24%,transparent 25%),linear-gradient(145deg,#e9d8c6,#b7b89a)}
+.promo-art--birthday{background:radial-gradient(circle at 50% 43%,#fff8ef 0 24%,transparent 25%),linear-gradient(145deg,#d8c5dc,#c58b9a)}
+.promo-spark,.promo-confetti,.promo-art-icon,.promo-art-title,.promo-art-sub{position:relative;z-index:1}
+.promo-spark{font-size:18px;letter-spacing:8px;color:#fff9ed;margin-bottom:12px}
+.promo-art-icon{font-size:48px;line-height:1;color:#b66e80;text-shadow:0 3px 0 #fff8}
+.promo-art-title{font:italic 500 36px/1.05 'Playfair Display';color:#463330;margin-top:8px}
+.promo-art-sub{font:800 8px Manrope;letter-spacing:2px;color:#795b59;margin-top:20px}
+.promo-confetti{position:absolute;bottom:22px;font-size:20px;color:#fff8ed;letter-spacing:8px}
+.promo-caption{padding:17px 7px 0}
+.promo-caption>span{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#a47779}
+.promo-caption h3{font:500 22px/1.2 'Playfair Display';margin:8px 0}
+.promo-caption p{font-size:11px;line-height:1.7;color:#81766f;margin:0}
+.promo-hint{text-align:center;font-size:9px;letter-spacing:1px;color:#9a837d;margin-top:12px}
+@media(max-width:600px){
+ .promotions{padding:58px 0 48px}
+ .promotions-heading{padding:0 7%;margin-bottom:23px}
+ .promotions-heading h2{font-size:34px}
+ .promo-track{gap:14px;padding:4px 7% 14px}
+ .promo-slide{flex:0 0 82vw;scroll-snap-align:center}
+ .promo-art{height:280px;border-width:8px}
+ .promo-art-title{font-size:34px}
+ .promo-caption{padding:14px 5px 0}
+ .promo-caption h3{font-size:21px}
+ .promo-caption p{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.promo-track{scroll-behavior:auto}}
