@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Закрытая панель управления Step Cakes">
+  <title>Админ-панель — Step Cakes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="admin.css?v=1">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><a class="brand" href="index.html">s. <span>step cakes<small>администрирование</small></span></a><a class="back-link" href="index.html">На сайт ↗</a></header>
+    <section id="login-view" class="login-card">
+      <span class="eyebrow">ЗАКРЫТЫЙ ДОСТУП</span>
+      <h1>Вход в <em>панель</em></h1>
+      <p>Войти может только приглашённый администратор Step Cakes.</p>
+      <form id="login-form">
+        <label>Email<input id="email" type="email" autocomplete="username" required placeholder="Адрес электронной почты"></label>
+        <label>Пароль<input id="password" type="password" autocomplete="current-password" required placeholder="Пароль"></label>
+        <button class="primary" type="submit">Войти в панель</button>
+      </form>
+      <p id="login-message" class="message" role="status"></p>
+    </section>
+    <section id="dashboard" hidden>
+      <div class="welcome"><div><span class="eyebrow">STEP CAKES · УПРАВЛЕНИЕ</span><h1>Добро пожаловать</h1><p id="account-label"></p></div><button id="logout" class="secondary" type="button">Выйти</button></div>
+      <nav class="tabs" aria-label="Разделы панели">
+        <button class="tab active" data-tab="products" type="button">Товары</button>
+        <button class="tab" data-tab="slides" type="button">Праздничный слайдер</button>
+      </nav>
+      <section id="products-panel" class="panel">
+        <div class="section-head"><div><span class="eyebrow">КАТАЛОГ</span><h2>Товары</h2></div><button id="new-product" class="primary compact" type="button">+ Добавить товар</button></div>
+        <form id="product-form" class="editor" hidden>
+          <h3 id="product-form-title">Новый товар</h3>
+          <input id="product-id" type="hidden">
+          <div class="form-grid">
+            <label>Название<input id="product-name" required maxlength="100"></label>
+            <label>Цена, ₽<input id="product-price" type="number" min="0" step="1" required></label>
+            <label>Категория<select id="product-category"><option value="cakes">Торты</option><option value="desserts">Десерты</option><option value="sets">Наборы</option><option value="seasonal">Сезонное</option></select></label>
+            <label>Порядок показа<input id="product-order" type="number" min="0" step="1" value="0"></label>
+            <label class="wide">Описание<textarea id="product-description" rows="3" maxlength="500"></textarea></label>
+            <label class="check"><input id="product-active" type="checkbox" checked> Показывать на сайте</label>
+          </div>
+          <div class="actions"><button class="primary compact" type="submit">Сохранить товар</button><button id="cancel-product" class="secondary" type="button">Отмена</button></div>
+          <p id="product-message" class="message" role="status"></p>
+        </form>
+        <div id="product-list" class="item-list"><p class="muted">Загружаем каталог…</p></div>
+      </section>
+      <section id="slides-panel" class="panel" hidden>
+        <div class="section-head"><div><span class="eyebrow">АКТУАЛЬНОЕ ОФОРМЛЕНИЕ</span><h2>Праздничный слайдер</h2></div><button id="new-slide" class="primary compact" type="button">+ Добавить слайд</button></div>
+        <form id="slide-form" class="editor" hidden>
+          <h3 id="slide-form-title">Новый слайд</h3>
+          <input id="slide-id" type="hidden">
+          <div class="form-grid">
+            <label>Заголовок<input id="slide-title" required maxlength="120"></label>
+            <label>Подпись<input id="slide-subtitle" maxlength="180"></label>
+            <label class="wide">Изображение<input id="slide-image" type="file" accept="image/*"></label>
+            <label>Порядок показа<input id="slide-order" type="number" min="0" step="1" value="0"></label>
+            <label class="check"><input id="slide-active" type="checkbox" checked> Показывать на сайте</label>
+          </div>
+          <div class="actions"><button class="primary compact" type="submit">Сохранить слайд</button><button id="cancel-slide" class="secondary" type="button">Отмена</button></div>
+          <p id="slide-message" class="message" role="status"></p>
+        </form>
+        <div id="slide-list" class="item-list"><p class="muted">Загружаем слайды…</p></div>
+      </section>
+      <p id="global-message" class="message" role="status"></p>
+    </section>
+    <footer>Step Cakes · Панель доступна только авторизованному администратору</footer>
+  </main>
+  <script type="module" src="admin.js?v=1"></script>
+</body>
+</html>
