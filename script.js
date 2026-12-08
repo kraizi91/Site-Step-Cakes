@@ -68,16 +68,36 @@ const items=[
 ["Торт · 1 кг",3000,"cakes","Торт с тематическим оформлением на заказ","cake-1kg",cake1kgGallery],
 ["Набор бенто + капкейки",3750,"sets","Бенто-торт и капкейки в едином стиле","bento-set",bentoSetGallery],
 ["Торт от 2 кг",2800,"cakes","Праздничный торт с ягодным декором","cake-2kg",cake2kgGallery],
-["Печенье «Мадлен»",150,"desserts","Нежное печенье в форме ракушек","madeleine"],
 ["Пирожное «Картошка»",250,"desserts","Шоколадное пирожное с ягодным декором","potato",potatoGallery],
 ["Капкейки",2100,"sets","Капкейки с кремом, ягодами и декором","cupcakes",cupcakesGallery],
-["Царский кулич",1200,"seasonal","Праздничный кулич с нарядным оформлением","kulich"],
 ["Клубничная пасха",1900,"seasonal","Яркая клубничная пасха","strawberry"],
 ["Фисташковая пасха",2000,"seasonal","Фисташковая пасха с декором","pistachio"],
-["Новогодний бокс S",1100,"sets","Небольшой праздничный набор печенья","box-s"],
-["Новогодний бокс M",1500,"sets","Подарочный набор среднего размера","box-m"],
-["Новогодний бокс L",2300,"sets","Большой набор сладостей к празднику","box-l"],
 ["Торт в кружке",2700,"cakes","Торт в оригинальной подарочной подаче","mug"]];
+
+/* Seasonal promotions carousel: automatic, swipeable, no controls */
+const promoTrack=document.querySelector('.promo-track');
+if(promoTrack){
+  const promoSlides=[...promoTrack.querySelectorAll('.promo-slide')];
+  let promoIndex=0;
+  let promoTimer=null;
+  const promoStep=()=>{
+    if(!promoSlides.length)return;
+    promoIndex=(promoIndex+1)%promoSlides.length;
+    promoTrack.scrollTo({left:promoSlides[promoIndex].offsetLeft-promoTrack.offsetLeft,behavior:'smooth'});
+  };
+  const promoStart=()=>{
+    if(promoTimer||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    promoTimer=setInterval(promoStep,5200);
+  };
+  const promoStop=()=>{if(promoTimer){clearInterval(promoTimer);promoTimer=null;}};
+  promoTrack.addEventListener('touchstart',()=>{promoStop();},{passive:true});
+  promoTrack.addEventListener('touchend',()=>{promoStart();},{passive:true});
+  promoTrack.addEventListener('mouseenter',promoStop);
+  promoTrack.addEventListener('mouseleave',promoStart);
+  document.addEventListener('visibilitychange',()=>document.hidden?promoStop():promoStart());
+  promoStart();
+}
+
 const grid=document.querySelector('#products');
 function render(f='all'){
 grid.innerHTML=items.filter(x=>f==='all'||x[2]===f).map(x=>{
