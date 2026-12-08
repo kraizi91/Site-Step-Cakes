@@ -129,37 +129,51 @@ body.gallery-open{overflow:hidden}
 
 
 
-/* Single seasonal campaign card — New Year only */
-.seasonal-feature{padding:78px 7% 82px;background:#edf0e9;overflow:hidden}
-.seasonal-heading{max-width:680px;margin:0 auto 34px;text-align:center}
+
+/* New Year seasonal swipe slider — every slide stays on the same holiday */
+.seasonal-feature{padding:78px 0 82px;background:#edf0e9;overflow:hidden}
+.seasonal-heading{max-width:680px;margin:0 auto 34px;text-align:center;padding:0 20px}
 .seasonal-heading small{font-size:10px;letter-spacing:2px;font-weight:800;color:#7e8d7e}
 .seasonal-heading h2{font:500 clamp(35px,4vw,51px)/1.12 'Playfair Display';margin:13px 0;color:#292d28}
 .seasonal-heading h2 em{color:#8b9b86}
 .seasonal-heading p{font-size:12px;line-height:1.85;color:#777e74;max-width:510px;margin:0 auto}
-.seasonal-card{width:min(650px,100%);margin:0 auto}
-.seasonal-art{height:390px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:12px solid #fffdf7;box-shadow:0 16px 38px #34433720;background:radial-gradient(circle at 50% 48%,#fffaf0 0 28%,transparent 28.5%),linear-gradient(145deg,#dce5d8 0%,#b7c9b8 50%,#879d8d 100%)}
+.seasonal-track{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:5px max(7%,calc((100% - 650px)/2)) 18px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.seasonal-track::-webkit-scrollbar{display:none}
+.seasonal-slide{flex:0 0 min(650px,82vw);min-width:0;scroll-snap-align:center}
+.seasonal-art{height:390px;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;border:12px solid #fffdf7;box-shadow:0 16px 38px #34433720}
 .seasonal-art:before{content:"";position:absolute;width:72%;aspect-ratio:1;border:1px solid #ffffffbd;border-radius:50%;box-shadow:0 0 0 22px #ffffff25,0 0 0 48px #ffffff18,0 0 0 78px #ffffff12}
 .seasonal-art:after{content:"";position:absolute;inset:14px;border:1px solid #ffffffa6;pointer-events:none}
-.seasonal-snow,.seasonal-tree,.seasonal-main,.seasonal-brand,.seasonal-lights{position:relative;z-index:1}
-.seasonal-snow{position:absolute;color:#fffdf3;font-size:30px}
-.seasonal-snow--one{top:48px;left:16%}.seasonal-snow--two{top:78px;right:17%;font-size:25px}.seasonal-snow--three{bottom:62px;left:20%;font-size:22px}
-.seasonal-tree{position:absolute;left:18%;top:50%;transform:translateY(-50%);font-size:31px;line-height:1.15;color:#6d8974;text-shadow:0 2px #fff8}
-.seasonal-main{font:italic 500 46px/1.05 'Playfair Display';color:#35483d;margin-top:8px;text-shadow:0 1px #fff9}
+.seasonal-art--snow{background:radial-gradient(circle at 50% 48%,#fffaf0 0 28%,transparent 28.5%),linear-gradient(145deg,#dce5d8,#b7c9b8 50%,#879d8d)}
+.seasonal-art--gifts{background:radial-gradient(circle at 50% 48%,#fff8ef 0 28%,transparent 28.5%),linear-gradient(145deg,#ead8ce,#d8b7a9 52%,#b77f78)}
+.seasonal-art--tree{background:radial-gradient(circle at 50% 48%,#fff9e9 0 28%,transparent 28.5%),linear-gradient(145deg,#d5e0d4,#9eb5a0 55%,#6f8b79)}
+.seasonal-art--table{background:radial-gradient(circle at 50% 48%,#fff9f0 0 28%,transparent 28.5%),linear-gradient(145deg,#e8d9c8,#c9ad91 55%,#a87d70)}
+.seasonal-decor,.seasonal-illustration,.seasonal-main,.seasonal-brand,.seasonal-bottom{position:relative;z-index:1}
+.seasonal-decor{position:absolute;top:25px;font-size:23px;letter-spacing:7px;color:#fff9e9}
+.seasonal-decor--gifts{color:#fff7e9}.seasonal-decor--tree{color:#fff9e9}.seasonal-decor--table{color:#fff8e9}
+.seasonal-illustration{font-size:66px;line-height:1.1;filter:drop-shadow(0 5px 3px #574b3520)}
+.seasonal-main{font:italic 500 46px/1.05 'Playfair Display';color:#35483d;margin-top:12px;text-shadow:0 1px #fff9}
+.seasonal-art--gifts .seasonal-main{color:#60433f}
+.seasonal-art--tree .seasonal-main{color:#344a3c}
+.seasonal-art--table .seasonal-main{color:#5a4038}
 .seasonal-brand{font:800 8px Manrope;letter-spacing:2px;color:#6b725f;margin-top:23px}
-.seasonal-lights{position:absolute;bottom:25px;color:#b38a50;font-size:20px;letter-spacing:5px}
+.seasonal-bottom{position:absolute;bottom:25px;color:#fff8e8;font-size:20px;letter-spacing:6px}
 .seasonal-caption{text-align:center;padding:20px 10px 0}
 .seasonal-caption>span{font-size:9px;letter-spacing:1.7px;font-weight:800;color:#8a9b83}
 .seasonal-caption h3{font:500 25px/1.2 'Playfair Display';margin:9px 0;color:#353b34}
 .seasonal-caption p{font-size:12px;line-height:1.8;color:#73796f;margin:0 auto;max-width:560px}
+.seasonal-hint{text-align:center;margin:15px 15px 0;font-size:9px;letter-spacing:1px;color:#849080}
 @media(max-width:600px){
- .seasonal-feature{padding:58px 6% 55px}
- .seasonal-heading{margin-bottom:24px}
+ .seasonal-feature{padding:58px 0 55px}
+ .seasonal-heading{margin-bottom:24px;padding:0 7%}
  .seasonal-heading h2{font-size:35px}
+ .seasonal-track{gap:14px;padding:4px 7% 14px}
+ .seasonal-slide{flex:0 0 86vw;scroll-snap-align:center}
  .seasonal-art{height:320px;border-width:9px}
+ .seasonal-illustration{font-size:56px}
  .seasonal-main{font-size:39px}
- .seasonal-tree{left:9%;font-size:25px}
- .seasonal-snow--one{left:12%;top:34px}.seasonal-snow--two{right:12%;top:53px}
+ .seasonal-decor{font-size:18px;top:17px}
  .seasonal-caption{padding:16px 3px 0}
  .seasonal-caption h3{font-size:22px}
  .seasonal-caption p{font-size:11px;line-height:1.75}
 }
+@media(prefers-reduced-motion:reduce){.seasonal-track{scroll-behavior:auto}}
