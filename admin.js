@@ -2,8 +2,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 // Укажите публичные URL и anon/publishable key своего проекта Supabase.
 // Service role key НИКОГДА не размещайте в браузере или GitHub.
-const SUPABASE_URL = 'YOUR_SUPABASE_PROJECT_URL';
-const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY';
+const SUPABASE_URL = 'https://bcjbfvbolpmyxgzavfte.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM';
 const configured = !SUPABASE_URL.startsWith('YOUR_') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
 const $ = (id) => document.getElementById(id);
 const loginView = $('login-view');
