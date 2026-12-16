@@ -32,3 +32,84 @@
 .option-value-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:5px 0}
 .option-value-row small{flex:1;min-width:120px;padding:4px 7px;border-radius:3px;background:var(--soft);color:#65534b;font-size:10px}
 .option-value-row button{padding:5px 7px;border:1px solid var(--line);border-radius:3px;background:#fff;color:var(--ink);font-size:9px}
+
+/* Product cards: clearer hierarchy and comfortable touch targets */
+#product-list .item {
+  padding: 18px 20px;
+  gap: 18px;
+  border-radius: 8px;
+  border-color: #eadfd8;
+  box-shadow: 0 3px 12px rgba(65, 43, 32, .035);
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+#product-list .item:hover {
+  border-color: #dfc9c0;
+  box-shadow: 0 7px 20px rgba(65, 43, 32, .07);
+}
+#product-list .item-copy b {
+  font-size: 16px;
+  line-height: 1.45;
+  font-weight: 800;
+}
+#product-list .item-copy small {
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#product-list .item-actions {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+#product-list .item-actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+  white-space: nowrap;
+  transition: background .18s ease, border-color .18s ease;
+}
+#product-list .item-actions button:hover {
+  background: #faf5f1;
+  border-color: #d9c5bb;
+}
+#product-list .item-actions .danger {
+  color: #a45e68;
+}
+#product-list .item-actions .danger:hover {
+  background: #fbf1f1;
+  border-color: #e6caca;
+}
+@media (max-width: 600px) {
+  #product-list { gap: 12px; }
+  #product-list .item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+    padding: 16px;
+    border-radius: 9px;
+  }
+  #product-list .item-copy b { font-size: 17px; }
+  #product-list .item-copy small {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  #product-list .item-actions {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  #product-list .item-actions button {
+    min-width: 0;
+    min-height: 46px;
+    padding: 9px 5px;
+    font-size: 11px;
+    border-radius: 6px;
+  }
+}
+@media (max-width: 360px) {
+  #product-list .item { padding: 13px; }
+  #product-list .item-actions { gap: 5px; }
+  #product-list .item-actions button { font-size: 10px; }
+}
+
