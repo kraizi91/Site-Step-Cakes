@@ -121,6 +121,24 @@
     </section>
     <footer>Step Cakes · Панель доступна только авторизованному администратору</footer>
   </main>
-  <script type="module" src="admin.js?v=11"></script>
+  <script>
+    // Независимое переключение разделов: не зависит от Supabase и admin.js.
+    document.addEventListener('DOMContentLoaded', function () {
+      const tabs = document.querySelectorAll('.tabs .tab[data-tab]');
+      const names = ['products', 'categories', 'options', 'slides'];
+      tabs.forEach(function (button) {
+        button.addEventListener('click', function () {
+          tabs.forEach(function (tab) {
+            tab.classList.toggle('active', tab === button);
+          });
+          names.forEach(function (name) {
+            const panel = document.getElementById(name + '-panel');
+            if (panel) panel.hidden = button.dataset.tab !== name;
+          });
+        });
+      });
+    });
+  </script>
+  <script type="module" src="admin.js?v=12"></script>
 </body>
 </html>
