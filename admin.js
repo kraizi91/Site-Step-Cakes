@@ -472,8 +472,8 @@ function renderOptionGroups(){
         const line=document.createElement('div');line.className='option-value-row';
         const label=document.createElement('span');label.className='option-value-name';label.textContent=value.name+(Number(value.price_delta)?' (+'+Number(value.price_delta).toLocaleString('ru-RU')+' ₽)':'')+(value.active?'':' · скрыт');
         const editValue=document.createElement('button');editValue.type='button';editValue.textContent='Изменить';editValue.addEventListener('click',async()=>{
-          const values=await openOptionDialog({title:'Изменить вариант',nameLabel:'Название варианта',nameValue:value.name,priceValue:value.price_delta||0,submitLabel:'Сохранить изменения'});if(!values)return;
-          const {error}=await supabase.from('option_values').update({name:values.name,price_delta:values.price}).eq('id',value.id);
+          const values=await openOptionDialog({title:'Изменить вариант',nameLabel:'Название варианта',nameValue:value.name,descriptionLabel:'Описание (необязательно)',descriptionValue:value.description||'',priceValue:value.price_delta||0,submitLabel:'Сохранить изменения'});if(!values)return;
+          const {error}=await supabase.from('option_values').update({name:values.name,description:values.description,price_delta:values.price}).eq('id',value.id);
           if(error)message('option-group-message','Не удалось изменить вариант: '+error.message);else await loadOptionGroups(selectedOptionCategoryId);
         });
         const toggleValue=document.createElement('button');toggleValue.type='button';toggleValue.textContent=value.active?'Скрыть':'Показать';toggleValue.addEventListener('click',async()=>{
@@ -489,8 +489,8 @@ function renderOptionGroups(){
       });
       const addValue=document.createElement('button');addValue.type='button';addValue.className='secondary compact option-add-value';addValue.textContent='+ Добавить вариант';
       addValue.addEventListener('click',async()=>{
-        const values=await openOptionDialog({title:'Новый вариант',nameLabel:'Название варианта',priceValue:0,submitLabel:'Добавить вариант'});if(!values)return;
-        const {error}=await supabase.from('option_values').insert({group_id:group.id,name:values.name,price_delta:values.price,sort_order:(group.option_values||[]).length});
+        const values=await openOptionDialog({title:'Добавить вариант',nameLabel:'Название варианта',descriptionLabel:'Описание (необязательно)',descriptionValue:'',priceValue:0,submitLabel:'Добавить вариант'});if(!values)return;
+        const {error}=await supabase.from('option_values').insert({group_id:group.id,name:values.name,description:values.description,price_delta:values.price,sort_order:(group.option_values||[]).length});
         if(error)message('option-group-message','Не удалось добавить вариант: '+error.message);else await loadOptionGroups(selectedOptionCategoryId);
       });
       card.append(values,addValue);
