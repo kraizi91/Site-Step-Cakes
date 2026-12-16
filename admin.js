@@ -253,7 +253,7 @@ async function loadSlides() {
 }
 function editSlide(slide) {
   $('slide-form').hidden=false; $('slide-form-title').textContent='Редактировать слайд'; $('slide-id').value=slide.id;
-  $('slide-title').value=slide.title; $('slide-subtitle').value=slide.subtitle||''; $('slide-order').value=slide.sort_order||0;
+  $('slide-title').value=slide.title; $('slide-subtitle').value=slide.subtitle||''; $('slide-price-label').value=slide.price_label||''; $('slide-order').value=slide.sort_order||0;
   $('slide-active').checked=slide.active; $('slide-image').value=''; $('slide-form').scrollIntoView({behavior:'smooth',block:'center'});
 }
 function resetSlideForm(){ $('slide-form').reset(); $('slide-id').value=''; $('slide-active').checked=true; $('slide-form').hidden=true; message('slide-message',''); }
@@ -271,7 +271,7 @@ $('slide-form').addEventListener('submit',async event=>{
     if(upload.error){message('slide-message','Не удалось загрузить фото: '+upload.error.message);return;}
     image_url=supabase.storage.from('stepcakes-images').getPublicUrl(path).data.publicUrl;
   }
-  const item={title:$('slide-title').value.trim(),subtitle:$('slide-subtitle').value.trim(),sort_order:Number($('slide-order').value)||0,active:$('slide-active').checked};
+  const item={title:$('slide-title').value.trim(),subtitle:$('slide-subtitle').value.trim(),price_label:$('slide-price-label').value.trim(),sort_order:Number($('slide-order').value)||0,active:$('slide-active').checked};
   if(image_url)item.image_url=image_url;
   const query=id?supabase.from('seasonal_slides').update(item).eq('id',id):supabase.from('seasonal_slides').insert(item);
   const {error}=await query;
