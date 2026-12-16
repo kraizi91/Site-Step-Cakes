@@ -201,9 +201,8 @@ function setupSeasonalSlider() {
   }, { passive: true });
 
   track.addEventListener('touchend', (event) => {
-    const delta = event.changedTouches[0].clientX - touchStartX;
     touchStartX = 0;
-    if (Math.abs(delta) > 45) nextSlide();
+    // Ручной свайп уже обрабатывается нативной прокруткой браузера.
     window.setTimeout(startAutoplay, 2500);
   }, { passive: true });
 
