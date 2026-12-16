@@ -32,8 +32,8 @@ async function loadProduct(){
 }
 async function loadOptions(){
   if(!product.id)return;
-  const {data:links,error:linkError}=await db.from('product_option_groups')
-    .select('group_id,sort_order,required_override').eq('product_id',product.id).order('sort_order');
+  const {data:links,error:linkError}=await db.from('category_option_groups')
+    .select('group_id,sort_order,required_override').eq('category_id',product.category_id).order('sort_order');
   if(linkError)throw linkError;
   if(!links?.length)return;
   const ids=links.map(x=>x.group_id);
