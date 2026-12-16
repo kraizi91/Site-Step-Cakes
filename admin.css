@@ -474,3 +474,16 @@
 .admin-dialog-actions button{min-height:46px;padding:10px 20px}
 .admin-dialog-error{margin:0;color:#a33d48;font-size:13px}
 @media(max-width:520px){.admin-dialog-backdrop{align-items:flex-end;padding:10px}.admin-dialog{width:100%;border-radius:20px 20px 14px 14px;padding:22px 18px max(22px,env(safe-area-inset-bottom));gap:15px}.admin-dialog h3{font-size:23px}.admin-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.admin-dialog-actions button{width:100%;min-height:48px}}
+
+/* Refined Step Cakes modal appearance */
+.admin-dialog-backdrop{background:rgba(38,28,25,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.admin-dialog{color:#46362f;background:linear-gradient(180deg,#fffdfa 0%,#fff 100%);border:1px solid #eee2da;border-radius:24px;padding:28px;box-shadow:0 28px 90px rgba(34,22,17,.32)}
+.admin-dialog h3{font-size:27px;letter-spacing:-.3px}
+.admin-dialog-field{font-size:14px;letter-spacing:.1px}
+.admin-dialog-field input,.admin-dialog-field textarea{border:1px solid #e8ddd6;border-radius:13px;background:#fffdfa;padding:14px 15px;transition:border-color .18s,box-shadow .18s}
+.admin-dialog-field input:focus,.admin-dialog-field textarea:focus{outline:none;border-color:#a66b80;box-shadow:0 0 0 4px rgba(166,107,128,.13)}
+.admin-dialog-actions{display:flex;gap:12px;margin-top:8px}
+.admin-dialog-actions button{border-radius:12px;font-weight:600;min-height:49px}
+.admin-dialog-actions button.primary{background:#60483f;color:#fff}
+.admin-dialog-actions button.secondary{background:#fff;border:1px solid #e8ddd6;color:#60483f}
+@media(max-width:520px){.admin-dialog-backdrop{align-items:center;padding:16px}.admin-dialog{width:100%;border-radius:22px;padding:25px 20px max(22px,env(safe-area-inset-bottom));gap:17px}.admin-dialog h3{font-size:25px}.admin-dialog-actions{grid-template-columns:1fr 1fr}.admin-dialog-actions button{min-height:52px}}
