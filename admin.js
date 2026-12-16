@@ -278,3 +278,18 @@ $('slide-form').addEventListener('submit',async event=>{
   if(error){message('slide-message','Не удалось сохранить слайд: '+error.message);return;}
   resetSlideForm();await loadSlides();message('global-message','Слайд сохранён.');
 });
+
+function removeStrayPreviewNewline() {
+  const preview = $('new-product-image-preview');
+  const label = preview?.previousElementSibling;
+  const help = label?.previousElementSibling;
+  [help, label].forEach(node => {
+    if (!node?.parentNode) return;
+    Array.from(node.parentNode.childNodes).forEach(child => {
+      if (child.nodeType === Node.TEXT_NODE && child.textContent.trim() === String.fromCharCode(92) + 'n') {
+        child.remove();
+      }
+    });
+  });
+}
+removeStrayPreviewNewline();
