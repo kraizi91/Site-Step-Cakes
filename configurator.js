@@ -22,9 +22,8 @@ async function loadProduct(){
     .select('id,name,price,category,category_id,product_images(image_url,sort_order)')
     .eq('name',requestedName).eq('active',true).maybeSingle();
   if(error)throw error;
-  if(data){
-    product={id:data.id,name:data.name,price:Number(data.price)||0,images:(data.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url)};
-  }
+  if(!data)throw new Error('Изделие не найдено в активном каталоге');
+  product={id:data.id,name:data.name,price:Number(data.price)||0,images:(data.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url)};
   setText('config-name',product.name);
   setText('config-price',money(product.price));
   const image=$('config-image');
@@ -127,7 +126,7 @@ function validateOptions(){
 }
 async function initialize(){
   try{await loadProduct();await loadOptions();renderOptions();}
-  catch(error){console.error('Step Cakes configurator:',error);$('dynamic-options').textContent='Не удалось загрузить параметры. Обновите страницу или свяжитесь с кондитерской.';}
+  catch(error){console.error('Step Cakes configurator:',error);$('dynamic-options').textContent='Не удалось загрузить изделие или параметры. Вернитесь в каталог и попробуйте ещё раз.';$('send-order').disabled=true;$('form-status').textContent='Не удалось загрузить данные заказа. Отправка заявки временно недоступна.';}
   updateSummary();
 }
 initialize();
