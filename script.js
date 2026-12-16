@@ -186,6 +186,60 @@ async function loadPublicSeasonalSlides() {
     });
 
     track.replaceChildren(fragment);
+
+    // Автопрокрутка и переход к следующему слайду по нажатию.
+    let seasonalTimer = null;
+    let seasonalPaused = false;
+    const seasonalSlides = () => Array.from(track.querySelectorAll('.seasonal-slide'));
+
+    function goToSeasonalSlide(nextIndex) {
+      const slides = seasonalSlides();
+      if (slides.length < 2) return;
+      const currentIndex = slides.reduce((best, slide, index) => {
+        const distance = Math.abs(slide.offsetLeft - track.scrollLeft);
+        return distance < best.distance ? { index, distance } : best;
+      }, { index: 0, distance: Infinity }).index;
+      const target = (nextIndex === undefined ? currentIndex + 1 : nextIndex) % slides.length;
+      track.scrollTo({ left: slides[target].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
+    }
+
+    function stopSeasonalAutoplay() {
+      seasonalPaused = true;
+      if (seasonalTimer) window.clearInterval(seasonalTimer);
+      seasonalTimer = null;
+    }
+
+    function startSeasonalAutoplay() {
+      seasonalPaused = false;
+      if (seasonalTimer) window.clearInterval(seasonalTimer);
+      if (seasonalSlides().length < 2) return;
+      seasonalTimer = window.setInterval(() => {
+        if (!seasonalPaused) goToSeasonalSlide();
+      }, 5000);
+    }
+
+    track.querySelectorAll('.seasonal-slide').forEach((slide) => {
+      slide.setAttribute('role', 'button');
+      slide.setAttribute('tabindex', '0');
+      slide.setAttribute('aria-label', 'Перейти к следующему праздничному слайду');
+      slide.addEventListener('click', () => goToSeasonalSlide());
+      slide.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          goToSeasonalSlide();
+        }
+      });
+    });
+
+    track.addEventListener('mouseenter', stopSeasonalAutoplay);
+    track.addEventListener('mouseleave', startSeasonalAutoplay);
+    track.addEventListener('focusin', stopSeasonalAutoplay);
+    track.addEventListener('focusout', startSeasonalAutoplay);
+    track.addEventListener('touchstart', stopSeasonalAutoplay, { passive: true });
+    track.addEventListener('touchend', () => {
+      window.setTimeout(startSeasonalAutoplay, 2500);
+    }, { passive: true });
+    startSeasonalAutoplay();
     const hint = document.querySelector('.seasonal-hint');
     if (hint) hint.textContent = 'Листайте в сторону, чтобы увидеть все новогодние слайды ✳';
   } catch (error) {
