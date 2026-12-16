@@ -225,7 +225,7 @@ async function loadPublicSeasonalSlides() {
 
     const { data, error } = await supabase
       .from('seasonal_slides')
-      .select('title, subtitle, image_url, sort_order')
+      .select('title, subtitle, image_url, sort_order, price_label')
       .eq('active', true)
       .order('sort_order', { ascending: true })
       .order('created_at', { ascending: true });
@@ -271,7 +271,21 @@ async function loadPublicSeasonalSlides() {
       const description = document.createElement('p');
       description.textContent = slide.subtitle || '';
 
-      caption.append(label, heading, description);
+      const captionContent = document.createElement('div');
+      captionContent.className = 'seasonal-caption-content';
+      const copy = document.createElement('div');
+      copy.className = 'seasonal-caption-copy';
+      copy.append(heading, description);
+      captionContent.append(copy);
+
+      if (slide.price_label && slide.price_label.trim()) {
+        const price = document.createElement('div');
+        price.className = 'seasonal-price';
+        price.textContent = slide.price_label.trim();
+        captionContent.append(price);
+      }
+
+      caption.append(label, captionContent);
       article.append(art, caption);
       fragment.append(article);
     });
