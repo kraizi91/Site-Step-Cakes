@@ -23,7 +23,7 @@ async function loadProduct(){
     .eq('name',requestedName).eq('active',true).maybeSingle();
   if(error)throw error;
   if(!data)throw new Error('Изделие не найдено в активном каталоге');
-  product={id:data.id,name:data.name,price:Number(data.price)||0,images:(data.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url)};
+  product={id:data.id,name:data.name,category_id:data.category_id,price:Number(data.price)||0,images:(data.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url)};
   setText('config-name',product.name);
   setText('config-price',money(product.price));
   const image=$('config-image');
@@ -31,7 +31,7 @@ async function loadProduct(){
   image.alt=product.name;
 }
 async function loadOptions(){
-  if(!product.id)return;
+  if(!product.id||!product.category_id)return;
   const {data:links,error:linkError}=await db.from('category_option_groups')
     .select('group_id,sort_order,required_override').eq('category_id',product.category_id).order('sort_order');
   if(linkError)throw linkError;
