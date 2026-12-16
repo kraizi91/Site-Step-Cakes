@@ -10,6 +10,15 @@ const loginView = $('login-view');
 const dashboard = $('dashboard');
 let supabase = null;
 
+// Подключаем вкладки сразу, не ожидая ответа Supabase.
+document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
+  ['products','categories','options','slides'].forEach(name => {
+    const panel = $(name + '-panel');
+    if (panel) panel.hidden = button.dataset.tab !== name;
+  });
+}));
+
 function message(id, text) { $(id).textContent = text || ''; }
 
 function openPhotoPreview(url, alt) {
@@ -116,13 +125,7 @@ $('login-form').addEventListener('submit', async (event) => {
 });
 $('logout').addEventListener('click', async () => { await supabase.auth.signOut(); showLogin('Вы вышли из панели.'); });
 
-document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
-  document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
-  ['products','categories','options','slides'].forEach(name => {
-    const panel = $(name + '-panel');
-    if (panel) panel.hidden = button.dataset.tab !== name;
-  });
-}));
+
 
 async function loadProducts() {
   const { data, error } = await supabase.from('products').select('*').order('sort_order').order('created_at');
