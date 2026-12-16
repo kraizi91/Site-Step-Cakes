@@ -123,92 +123,92 @@ const n=document.querySelector('nav');n.style.display=n.style.display==='flex'?'
 // Управление праздничной каруселью включается сразу, независимо от Supabase.
 function setupSeasonalSlider() {
   const track = document.querySelector('.seasonal-track');
-  if (!track || track.dataset.sliderReady === 'true') return;
-  track.dataset.sliderReady = 'true';
+  if (!track) return;
 
-  let timer = null;
+  if (track._seasonalTimer) window.clearInterval(track._seasonalTimer);
+  track.querySelectorAll('[data-loop-clone="true"]').forEach(node => node.remove());
+
+  const originals = Array.from(track.querySelectorAll('.seasonal-slide'));
+  if (originals.length < 2) return;
+
+  // Копия первого слайда создаёт бесшовный переход после последнего.
+  const firstClone = originals[0].cloneNode(true);
+  firstClone.dataset.loopClone = 'true';
+  firstClone.setAttribute('aria-hidden', 'true');
+  firstClone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+  track.append(firstClone);
+
   let paused = false;
   let touchStartX = 0;
+  let resetting = false;
 
-  const slides = () => Array.from(track.querySelectorAll('.seasonal-slide'));
+  function cards() {
+    return Array.from(track.querySelectorAll('.seasonal-slide'));
+  }
 
-  function currentSlideIndex() {
-    const cards = slides();
-    if (!cards.length) return 0;
-    const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
-    let nearest = 0;
-    let minDistance = Infinity;
-    cards.forEach((card, index) => {
-      const rect = card.getBoundingClientRect();
-      const distance = Math.abs(rect.left + rect.width / 2 - trackCenter);
-      if (distance < minDistance) {
-        minDistance = distance;
-        nearest = index;
-      }
+  function currentIndex() {
+    const all = cards();
+    const center = track.getBoundingClientRect().left + track.clientWidth / 2;
+    let best = 0, distance = Infinity;
+    all.forEach((card, i) => {
+      const r = card.getBoundingClientRect();
+      const d = Math.abs(r.left + r.width / 2 - center);
+      if (d < distance) { distance = d; best = i; }
     });
-    return nearest;
+    return best;
   }
 
-  function goToSlide(index) {
-    const cards = slides();
-    if (cards.length < 2) return;
-    const targetIndex = (index + cards.length) % cards.length;
-    const card = cards[targetIndex];
-    const delta = card.getBoundingClientRect().left - track.getBoundingClientRect().left;
-    track.scrollTo({ left: track.scrollLeft + delta, behavior: 'smooth' });
+  function go(index) {
+    const all = cards();
+    const target = all[index];
+    if (!target) return;
+    const dx = target.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    track.scrollTo({ left: track.scrollLeft + dx, behavior: 'smooth' });
   }
 
-  function nextSlide() {
-    if (slides().length > 1) goToSlide(currentSlideIndex() + 1);
+  function next() {
+    const all = cards();
+    if (all.length < 2) return;
+    const index = currentIndex();
+    go(index >= originals.length - 1 ? originals.length : index + 1);
   }
 
-  function stopAutoplay() {
-    paused = true;
-    if (timer) window.clearInterval(timer);
-    timer = null;
+  function resetAfterClone() {
+    if (resetting) return;
+    const all = cards();
+    const clone = all[originals.length];
+    if (!clone) return;
+    const r = clone.getBoundingClientRect();
+    const trackRect = track.getBoundingClientRect();
+    if (Math.abs((r.left + r.width / 2) - (trackRect.left + track.clientWidth / 2)) < 8) {
+      resetting = true;
+      track.scrollTo({ left: 0, behavior: 'instant' });
+      requestAnimationFrame(() => { resetting = false; });
+    }
   }
 
-  function startAutoplay() {
-    paused = false;
-    if (timer) window.clearInterval(timer);
-    if (slides().length < 2) return;
-    timer = window.setInterval(() => {
-      if (!paused) nextSlide();
-    }, 5000);
-  }
-
-  // Делегирование событий: работает и после замены карточек данными из базы.
-  track.addEventListener('click', (event) => {
-    if (event.target.closest('a, button')) return;
-    nextSlide();
+  track.addEventListener('scroll', resetAfterClone, { passive: true });
+  track.addEventListener('click', event => {
+    if (event.target.closest('a,button')) return;
+    next();
   });
-
-  track.addEventListener('keydown', (event) => {
-    const slide = event.target.closest('.seasonal-slide');
-    if (!slide || (event.key !== 'Enter' && event.key !== ' ')) return;
-    event.preventDefault();
-    nextSlide();
+  track.addEventListener('keydown', event => {
+    if (event.target.closest('.seasonal-slide') && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault(); next();
+    }
   });
-
-  track.addEventListener('mouseenter', stopAutoplay);
-  track.addEventListener('mouseleave', startAutoplay);
-  track.addEventListener('focusin', stopAutoplay);
-  track.addEventListener('focusout', startAutoplay);
-
-  track.addEventListener('touchstart', (event) => {
-    touchStartX = event.touches[0].clientX;
-    stopAutoplay();
-  }, { passive: true });
-
-  track.addEventListener('touchend', (event) => {
+  track.addEventListener('mouseenter', () => { paused = true; });
+  track.addEventListener('mouseleave', () => { paused = false; });
+  track.addEventListener('focusin', () => { paused = true; });
+  track.addEventListener('focusout', () => { paused = false; });
+  track.addEventListener('touchstart', event => { touchStartX = event.touches[0].clientX; paused = true; }, { passive: true });
+  track.addEventListener('touchend', () => {
     touchStartX = 0;
-    // Ручной свайп уже обрабатывается нативной прокруткой браузера.
-    window.setTimeout(startAutoplay, 2500);
+    window.setTimeout(() => { paused = false; }, 2500);
   }, { passive: true });
 
-  startAutoplay();
+  track._seasonalTimer = window.setInterval(() => { if (!paused) next(); }, 5000);
 }
-
 setupSeasonalSlider();
 
 // Публичный праздничный слайдер: загружаем активные карточки из Supabase.
@@ -277,6 +277,7 @@ async function loadPublicSeasonalSlides() {
     });
 
     track.replaceChildren(fragment);
+    setupSeasonalSlider();
 
     const hint = document.querySelector('.seasonal-hint');
     if (hint) hint.textContent = 'Листайте в сторону, чтобы увидеть все новогодние слайды ✳';
