@@ -97,7 +97,7 @@ async function verifyAdmin(user) {
     return false;
   }
   showDashboard(user);
-  await Promise.all([loadProducts(), loadSlides()]);
+  await Promise.all([loadCategories(), loadOptionGroups(), loadProducts(), loadSlides()]);
   return true;
 }
 async function checkSession() {
@@ -118,8 +118,10 @@ $('logout').addEventListener('click', async () => { await supabase.auth.signOut(
 
 document.querySelectorAll('.tab').forEach(button => button.addEventListener('click', () => {
   document.querySelectorAll('.tab').forEach(tab => tab.classList.toggle('active', tab === button));
-  $('products-panel').hidden = button.dataset.tab !== 'products';
-  $('slides-panel').hidden = button.dataset.tab !== 'slides';
+  ['products','categories','options','slides'].forEach(name => {
+    const panel = $(name + '-panel');
+    if (panel) panel.hidden = button.dataset.tab !== name;
+  });
 }));
 
 async function loadProducts() {
@@ -143,7 +145,10 @@ async function loadProducts() {
 async function editProduct(product) {
   $('product-form').hidden = false; $('product-form-title').textContent = 'Редактировать товар';
   $('product-id').value = product.id; $('product-name').value = product.name; $('product-price').value = product.price;
-  $('product-category').value = product.category; $('product-order').value = product.sort_order || 0;
+  await loadCategories();
+  $('product-category').value = product.category_id || '';
+  $('product-order').value = product.sort_order || 0;
+  await loadProductOptionAssignments(product.id);
   $('product-description').value = product.description || ''; $('product-active').checked = product.active; $('product-images').value = '';
   $('product-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
   await loadProductImages(product.id);
@@ -197,7 +202,8 @@ $('cancel-product').addEventListener('click', resetProductForm);
 $('product-form').addEventListener('submit', async event => {
   event.preventDefault();
   const id = $('product-id').value;
-  const item = { name:$('product-name').value.trim(), price:Number($('product-price').value), category:$('product-category').value, sort_order:Number($('product-order').value)||0, description:$('product-description').value.trim(), active:$('product-active').checked };
+  const selectedCategory = $('product-category').selectedOptions[0];
+  const item = { name:$('product-name').value.trim(), price:Number($('product-price').value), category_id:$('product-category').value, category:selectedCategory?.dataset.slug || 'other', sort_order:Number($('product-order').value)||0, description:$('product-description').value.trim(), active:$('product-active').checked };
   let productId = id;
   if (id) {
     const { error } = await supabase.from('products').update(item).eq('id',id);
@@ -206,6 +212,14 @@ $('product-form').addEventListener('submit', async event => {
     const { data, error } = await supabase.from('products').insert(item).select('id').single();
     if (error) { message('product-message','Не удалось создать товар: '+error.message); return; }
     productId = data.id;
+  }
+  const chosenGroups = Array.from(document.querySelectorAll('#product-option-groups input:checked')).map(input => input.value);
+  const oldAssignments = await supabase.from('product_option_groups').delete().eq('product_id', productId);
+  if (oldAssignments.error) { message('product-message','Товар сохранён, но параметры не обновлены: '+oldAssignments.error.message); return; }
+  if (chosenGroups.length) {
+    const assignments = chosenGroups.map((groupId,index)=>({product_id:productId,group_id:groupId,sort_order:index}));
+    const savedAssignments = await supabase.from('product_option_groups').insert(assignments);
+    if (savedAssignments.error) { message('product-message','Товар сохранён, но параметры не обновлены: '+savedAssignments.error.message); return; }
   }
   const files = Array.from($('product-images').files || []);
   for (const file of files) {
@@ -321,3 +335,91 @@ function removeStrayPreviewNewline() {
   });
 }
 removeStrayPreviewNewline();
+
+
+// Динамические категории и параметры конструктора.
+function makeSlug(value) {
+  const map = {'а':'a','б':'b','в':'v','г':'g','д':'d','е':'e','ё':'e','ж':'zh','з':'z','и':'i','й':'i','к':'k','л':'l','м':'m','н':'n','о':'o','п':'p','р':'r','с':'s','т':'t','у':'u','ф':'f','х':'h','ц':'ts','ч':'ch','ш':'sh','щ':'shch','ъ':'','ы':'y','ь':'','э':'e','ю':'yu','я':'ya'};
+  return value.toLowerCase().split('').map(ch=>map[ch]??ch).join('').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'') || 'category';
+}
+let cachedCategories = [];
+let cachedOptionGroups = [];
+async function loadCategories() {
+  const {data,error}=await supabase.from('product_categories').select('*').order('sort_order').order('name');
+  if(error){message('global-message','Не удалось загрузить категории: '+error.message);return;}
+  cachedCategories=data||[];
+  const select=$('product-category');
+  if(select){const current=select.value;select.replaceChildren(...cachedCategories.filter(c=>c.active).map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;o.dataset.slug=c.slug;return o;}));if(current)select.value=current;}
+  renderCategoryList();
+}
+function renderCategoryList(){
+  const list=$('category-list');if(!list)return;list.replaceChildren();
+  if(!cachedCategories.length){list.textContent='Категорий пока нет.';return;}
+  cachedCategories.forEach(category=>{
+    const row=document.createElement('article');row.className='item';
+    const copy=document.createElement('div');copy.className='item-copy';
+    const title=document.createElement('b');title.textContent=category.name;
+    const meta=document.createElement('small');meta.textContent='Код: '+category.slug+' · '+(category.active?'Активна':'Скрыта');
+    copy.append(title,meta);
+    const actions=document.createElement('div');actions.className='item-actions';
+    const rename=document.createElement('button');rename.textContent='Переименовать';rename.onclick=async()=>{const name=prompt('Новое название категории',category.name);if(!name?.trim())return;const {error}=await supabase.from('product_categories').update({name:name.trim()}).eq('id',category.id);if(error)message('category-message',error.message);else await loadCategories();};
+    const toggle=document.createElement('button');toggle.textContent=category.active?'Скрыть':'Показать';toggle.onclick=async()=>{const {error}=await supabase.from('product_categories').update({active:!category.active}).eq('id',category.id);if(error)message('category-message',error.message);else await loadCategories();};
+    actions.append(rename,toggle);row.append(copy,actions);list.append(row);
+  });
+}
+$('category-form').addEventListener('submit',async event=>{
+  event.preventDefault();const name=$('category-name').value.trim();
+  let slug=makeSlug(name);const existing=cachedCategories.map(c=>c.slug);if(existing.includes(slug))slug+='-'+Date.now().toString().slice(-5);
+  const {error}=await supabase.from('product_categories').insert({name,slug,sort_order:Number($('category-order').value)||0});
+  if(error){message('category-message','Не удалось добавить категорию: '+error.message);return;}
+  $('category-form').reset();$('category-order').value='10';message('category-message','Категория добавлена.');await loadCategories();
+});
+async function loadOptionGroups(){
+  const {data,error}=await supabase.from('option_groups').select('*, option_values(*)').order('sort_order').order('created_at');
+  if(error){message('global-message','Не удалось загрузить характеристики: '+error.message);return;}
+  cachedOptionGroups=data||[];renderOptionGroups();
+  const select=$('option-value-group');if(select){select.replaceChildren(...cachedOptionGroups.map(g=>{const o=document.createElement('option');o.value=g.id;o.textContent=g.name;return o;}));}
+  renderProductOptionChecks([]);
+}
+function renderOptionGroups(){
+  const list=$('option-group-list');if(!list)return;list.replaceChildren();
+  if(!cachedOptionGroups.length){list.textContent='Групп характеристик пока нет.';return;}
+  cachedOptionGroups.forEach(group=>{
+    const row=document.createElement('article');row.className='item option-group-item';
+    const copy=document.createElement('div');copy.className='item-copy';
+    const title=document.createElement('b');title.textContent=group.name;
+    const typeNames={single:'Один вариант',multiple:'Несколько вариантов',text:'Текст',number:'Число'};
+    const meta=document.createElement('small');meta.textContent=typeNames[group.input_type]+' · '+(group.required?'Обязательно':'Необязательно')+' · '+(group.active?'Активна':'Скрыта');
+    copy.append(title,meta);
+    const values=document.createElement('div');values.className='option-value-list';
+    (group.option_values||[]).sort((a,b)=>a.sort_order-b.sort_order).forEach(v=>{if(!v.active)return;const line=document.createElement('small');line.textContent=v.name+(Number(v.price_delta)?' (+'+Number(v.price_delta).toLocaleString('ru-RU')+' ₽)':'');values.append(line);});
+    copy.append(values);
+    const actions=document.createElement('div');actions.className='item-actions';
+    const toggle=document.createElement('button');toggle.textContent=group.active?'Скрыть':'Показать';toggle.onclick=async()=>{const {error}=await supabase.from('option_groups').update({active:!group.active}).eq('id',group.id);if(error)message('option-group-message',error.message);else await loadOptionGroups();};
+    const rename=document.createElement('button');rename.textContent='Изменить';rename.onclick=async()=>{const name=prompt('Название группы',group.name);if(!name?.trim())return;const {error}=await supabase.from('option_groups').update({name:name.trim()}).eq('id',group.id);if(error)message('option-group-message',error.message);else await loadOptionGroups();};
+    actions.append(rename,toggle);row.append(copy,actions);list.append(row);
+  });
+}
+function renderProductOptionChecks(selected=[]){
+  const box=$('product-option-groups');if(!box)return;box.replaceChildren();
+  const active=cachedOptionGroups.filter(g=>g.active);
+  if(!active.length){box.textContent='Создайте группы в разделе «Характеристики».';return;}
+  active.forEach(group=>{const label=document.createElement('label');label.className='check option-check';const input=document.createElement('input');input.type='checkbox';input.value=group.id;input.checked=selected.includes(group.id);const span=document.createElement('span');span.textContent=group.name+(group.required?' · обязательно':'');label.append(input,span);box.append(label);});
+}
+async function loadProductOptionAssignments(productId){
+  await loadOptionGroups();
+  const {data,error}=await supabase.from('product_option_groups').select('group_id').eq('product_id',productId);
+  if(error){message('product-message','Не удалось загрузить параметры товара: '+error.message);return;}
+  renderProductOptionChecks((data||[]).map(x=>x.group_id));
+}
+$('option-group-form').addEventListener('submit',async event=>{
+  event.preventDefault();const item={name:$('option-group-name').value.trim(),description:$('option-group-description').value.trim(),input_type:$('option-group-type').value,required:$('option-group-required').checked,sort_order:Number($('option-group-order').value)||0};
+  const {error}=await supabase.from('option_groups').insert(item);if(error){message('option-group-message','Не удалось создать группу: '+error.message);return;}
+  $('option-group-form').reset();$('option-group-order').value='0';message('option-group-message','Группа создана. Теперь добавьте варианты, если они нужны.');await loadOptionGroups();
+});
+$('option-value-form').addEventListener('submit',async event=>{
+  event.preventDefault();const item={group_id:$('option-value-group').value,name:$('option-value-name').value.trim(),description:$('option-value-description').value.trim(),price_delta:Number($('option-value-price').value)||0};
+  if(!item.group_id){message('option-value-message','Сначала создайте группу.');return;}
+  const {error}=await supabase.from('option_values').insert(item);if(error){message('option-value-message','Не удалось добавить вариант: '+error.message);return;}
+  $('option-value-name').value='';$('option-value-description').value='';$('option-value-price').value='0';message('option-value-message','Вариант добавлен.');await loadOptionGroups();
+});
