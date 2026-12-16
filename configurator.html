@@ -6,7 +6,7 @@
 <title>Конфигуратор заказа — Step Cakes</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="configurator.css?v=4">
+<link rel="stylesheet" href="configurator.css?v=5">
 </head>
 <body class="config-page">
 <header><a class="brand" href="index.html">s. <span>step cakes<small>кондитерская с душой</small></span></a><a class="top-cta" href="index.html#catalog">← Вернуться в каталог</a><button id="menu" aria-label="Меню">☰</button></header>
@@ -15,9 +15,8 @@
 <div class="config-layout">
 <section class="config-form">
 <div class="config-product"><img id="config-image" src="assets/cake.svg" alt=""><div><small>ВЫ ВЫБРАЛИ</small><h2 id="config-name">Торт на заказ</h2><b id="config-price"></b></div></div>
-<div class="config-section" id="sponge-section"><div class="section-title"><span>01</span><div><h3>Выберите коржи</h3><p>Основа вашего десерта</p></div></div><div class="choice-grid" id="sponge-options"></div></div>
-<div class="config-section" id="filling-section"><div class="section-title"><span>02</span><div><h3>Выберите начинку</h3><p>Сочетание вкусов внутри</p></div></div><div class="choice-grid" id="filling-options"></div></div>
-<div class="config-section"><div class="section-title"><span>03</span><div><h3>Оформление</h3><p>Как будет выглядеть ваш заказ</p></div></div><div class="design-grid" id="design-options"></div><label class="field-label" for="design-note">Пожелания к дизайну</label><textarea id="design-note" rows="3" placeholder="Цвета, надпись, персонаж, референс или идея..."></textarea></div>
+<div id="dynamic-options"><p class="config-loading">Загружаем варианты изделия…</p></div>
+<div class="config-section"><div class="section-title"><span>+</span><div><h3>Дополнительные пожелания</h3><p>Любые детали, которые важно учесть</p></div></div><label class="field-label" for="design-note">Комментарий к заказу</label><textarea id="design-note" rows="3" placeholder="Цвета, надпись, персонаж, референс или идея..."></textarea></div>
 <div class="config-section"><div class="section-title"><span>04</span><div><h3>Детали заказа</h3><p>Когда и как вам удобно</p></div></div><div class="form-grid"><label>Желаемая дата<input id="order-date" type="date" required></label><label>Количество / размер<input id="order-size" type="text" required placeholder="Например, 1 кг или 6 штук"></label><label class="wide">Ваше имя<input id="customer-name" type="text" placeholder="Как к вам обращаться"></label><label>Как с вами связаться<select id="contact-method" required><option value="VK">ВКонтакте</option><option value="Телефон">По телефону</option></select></label><label>Ваш контакт<input id="customer-contact" type="text" required placeholder="Ссылка на VK или номер телефона"></label></div></div>
 <label class="consent-row"><input id="personal-consent" type="checkbox" required><span>Согласен(на) на обработку указанных персональных данных для рассмотрения заявки и связи со мной. <a href="privacy.html" target="_blank" rel="noopener">Подробнее</a>.</span></label>
 <p class="config-disclaimer">Отправка заявки не подтверждает заказ и не требует оплаты. Настя свяжется с вами, согласует возможность изготовления, дату и окончательную стоимость. Предоплата — только после согласования.</p>
@@ -26,5 +25,5 @@
 </div>
 </main>
 <footer><a class="brand" href="index.html">s. <span>step cakes<small>кондитерская с душой</small></span></a><span>Торты и десерты на заказ · Некрасовка</span><a href="https://vk.ru/step.cakes.nekrasovka" target="_blank" rel="noopener">ВКонтакте ↗</a></footer>
-<script src="configurator.js"></script>
+<script src="configurator.js?v=5"></script>
 </body></html>
