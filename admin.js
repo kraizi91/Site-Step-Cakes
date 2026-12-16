@@ -77,12 +77,56 @@ async function loadProducts() {
     actions.append(edit, toggle, del); row.append(copy, actions); $('product-list').append(row);
   });
 }
-function editProduct(product) {
+async function editProduct(product) {
   $('product-form').hidden = false; $('product-form-title').textContent = 'Редактировать товар';
   $('product-id').value = product.id; $('product-name').value = product.name; $('product-price').value = product.price;
   $('product-category').value = product.category; $('product-order').value = product.sort_order || 0;
   $('product-description').value = product.description || ''; $('product-active').checked = product.active; $('product-images').value = '';
   $('product-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  await loadProductImages(product.id);
+}
+async function loadProductImages(productId) {
+  const container = $('product-image-list');
+  container.replaceChildren();
+  const { data, error } = await supabase.from('product_images').select('id,image_url,sort_order').eq('product_id', productId).order('sort_order').order('created_at');
+  if (error) { container.textContent = 'Не удалось загрузить фотографии: ' + error.message; return; }
+  if (!data.length) { container.textContent = 'У этого товара пока нет фотографий.'; return; }
+  data.forEach((photo, index) => {
+    const row = document.createElement('div'); row.className = 'product-photo';
+    const img = document.createElement('img'); img.src = photo.image_url; img.alt = 'Фото товара ' + (index + 1);
+    const label = document.createElement('small'); label.textContent = 'Фото ' + (index + 1);
+    const controls = document.createElement('div'); controls.className = 'photo-actions';
+    const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.disabled = index === 0; up.title = 'Переместить выше';
+    up.addEventListener('click', () => moveProductPhoto(data, index, -1));
+    const down = document.createElement('button'); down.type = 'button'; down.textContent = '↓'; down.disabled = index === data.length - 1; down.title = 'Переместить ниже';
+    down.addEventListener('click', () => moveProductPhoto(data, index, 1));
+    const del = document.createElement('button'); del.type = 'button'; del.className = 'danger'; del.textContent = 'Удалить';
+    del.addEventListener('click', () => deleteProductPhoto(photo));
+    controls.append(up, down, del); row.append(img, label, controls); container.append(row);
+  });
+}
+async function moveProductPhoto(photos, index, direction) {
+  const next = index + direction;
+  if (next < 0 || next >= photos.length) return;
+  const reordered = [...photos];
+  [reordered[index], reordered[next]] = [reordered[next], reordered[index]];
+  for (let i = 0; i < reordered.length; i++) {
+    const { error } = await supabase.from('product_images').update({ sort_order: i + 1 }).eq('id', reordered[i].id);
+    if (error) { message('product-message', 'Не удалось изменить порядок: ' + error.message); return; }
+  }
+  await loadProductImages($('product-id').value);
+}
+async function deleteProductPhoto(photo) {
+  if (!confirm('Удалить эту фотографию из галереи товара?')) return;
+  const { error } = await supabase.from('product_images').delete().eq('id', photo.id);
+  if (error) { message('product-message', 'Не удалось удалить фотографию: ' + error.message); return; }
+  const marker = '/storage/v1/object/public/stepcakes-images/';
+  const position = photo.image_url.indexOf(marker);
+  if (position !== -1) {
+    const storagePath = photo.image_url.slice(position + marker.length);
+    await supabase.storage.from('stepcakes-images').remove([decodeURIComponent(storagePath)]);
+  }
+  await loadProductImages($('product-id').value);
 }
 function resetProductForm() { $('product-form').reset(); $('product-id').value = ''; $('product-active').checked = true; $('product-form').hidden = true; message('product-message',''); }
 $('new-product').addEventListener('click', () => { resetProductForm(); $('product-form').hidden = false; $('product-form-title').textContent = 'Новый товар'; $('product-form').scrollIntoView({behavior:'smooth',block:'center'}); });
