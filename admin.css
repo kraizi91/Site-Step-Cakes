@@ -429,3 +429,35 @@
   }
 }
 
+
+/* Category-first characteristics editor */
+.option-category-editor { margin-top: 18px; }
+.option-editor-head { display:flex; align-items:center; gap:16px; margin-bottom:18px; flex-wrap:wrap; }
+.option-editor-head h3 { margin:4px 0 0; font:600 27px 'Playfair Display',serif; color:var(--ink,#302824); }
+.option-group-card { background:#fff; border:1px solid #eadfd7; border-radius:14px; padding:18px; margin-bottom:13px; box-shadow:0 5px 18px rgba(66,45,33,.04); }
+.option-group-card-head { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
+.option-group-card .item-copy b { display:block; font-size:19px; }
+.option-group-card .item-copy small { display:block; margin-top:5px; font-size:13px; color:#8b7b70; }
+.option-group-actions { display:flex; gap:7px; flex-wrap:wrap; }
+.option-group-actions button,.option-value-row button { min-height:38px; padding:7px 11px; }
+.option-value-list { display:grid; gap:8px; margin-top:15px; }
+.option-value-row { display:flex; align-items:center; gap:8px; padding:9px 11px; border-radius:9px; background:#faf7f4; }
+.option-value-name { flex:1; min-width:0; font-size:14px; color:#51443c; }
+.option-add-value { margin-top:12px; }
+.option-add-group { margin:8px 0 16px; min-height:48px; }
+.option-inline-form { margin-top:8px; }
+.empty-options { padding:24px; text-align:center; border:1px dashed #ddcfc4; border-radius:13px; color:#8b7b70; background:#fcfaf8; line-height:1.6; }
+.option-type-note { margin:14px 0 0; }
+@media (max-width:650px) {
+  .option-editor-head { align-items:stretch; flex-direction:column; }
+  .option-editor-head button { width:100%; min-height:46px; }
+  .option-editor-head h3 { font-size:25px; }
+  .option-group-card { padding:15px 13px; }
+  .option-group-card-head { flex-direction:column; }
+  .option-group-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); width:100%; }
+  .option-group-actions button { min-width:0; padding:7px 4px; font-size:11px; }
+  .option-value-row { flex-wrap:wrap; }
+  .option-value-name { flex-basis:100%; font-size:14px; }
+  .option-value-row button { flex:1; min-width:0; font-size:11px; padding:7px 5px; }
+  .option-add-group,.option-add-value { width:100%; min-height:45px; }
+}
