@@ -126,3 +126,10 @@ body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden
 .vk-after-submit{display:block;margin-top:12px;padding:12px 10px;border:1px solid #b56d79;color:#75434d;text-align:center;text-decoration:none;font-size:10px;font-weight:800}
 .vk-after-submit[hidden]{display:none}
 @media(max-width:600px){.form-grid select{min-height:44px;font-size:11px}.consent-row{font-size:9px;gap:8px}.consent-row input{flex-basis:18px}}
+
+.dynamic-option-list{display:grid;gap:9px}
+.dynamic-option{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:8px;padding:12px;border:1px solid #eee3dc;border-radius:4px;background:#fff;cursor:pointer}
+.dynamic-option input{width:17px;height:17px;margin:1px 0;accent-color:#ad6876}
+.dynamic-option span{font-size:12px;font-weight:700;color:#302824}
+.dynamic-option small{grid-column:2;color:#897b73;font-size:10px;line-height:1.5}
+.config-loading{padding:18px 0;color:#897b73;font-size:12px;line-height:1.7}
