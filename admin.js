@@ -11,6 +11,34 @@ const dashboard = $('dashboard');
 let supabase = null;
 
 function message(id, text) { $(id).textContent = text || ''; }
+
+function openPhotoPreview(url, alt) {
+  let overlay = $('photo-lightbox');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.id = 'photo-lightbox';
+    overlay.className = 'photo-lightbox';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-label', 'Просмотр фотографии');
+    const close = document.createElement('button');
+    close.type = 'button'; close.className = 'photo-lightbox-close'; close.textContent = '×';
+    close.setAttribute('aria-label', 'Закрыть просмотр');
+    const image = document.createElement('img');
+    image.className = 'photo-lightbox-image';
+    image.addEventListener('click', event => event.stopPropagation());
+    close.addEventListener('click', () => { overlay.hidden = true; });
+    overlay.addEventListener('click', () => { overlay.hidden = true; });
+    overlay.append(close, image);
+    document.body.append(overlay);
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !overlay.hidden) overlay.hidden = true;
+    });
+  }
+  const image = overlay.querySelector('img');
+  image.src = url; image.alt = alt || 'Фотография товара';
+  overlay.hidden = false;
+}
 function showLogin(text='') { dashboard.hidden = true; loginView.hidden = false; message('login-message', text); }
 function showDashboard(user) { loginView.hidden = true; dashboard.hidden = false; $('account-label').textContent = user.email || 'Авторизованный администратор'; }
 
@@ -93,7 +121,7 @@ async function loadProductImages(productId) {
   if (!data.length) { container.textContent = 'У этого товара пока нет фотографий.'; return; }
   data.forEach((photo, index) => {
     const row = document.createElement('div'); row.className = 'product-photo';
-    const img = document.createElement('img'); img.src = photo.image_url; img.alt = 'Фото товара ' + (index + 1);
+    const img = document.createElement('img'); img.src = photo.image_url; img.alt = 'Фото товара ' + (index + 1); img.tabIndex = 0; img.title = 'Нажмите, чтобы увеличить'; img.addEventListener('click', () => openPhotoPreview(photo.image_url, img.alt)); img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPhotoPreview(photo.image_url, img.alt); } });
     const label = document.createElement('small'); label.textContent = 'Фото ' + (index + 1);
     const controls = document.createElement('div'); controls.className = 'photo-actions';
     const up = document.createElement('button'); up.type = 'button'; up.textContent = '↑'; up.disabled = index === 0; up.title = 'Переместить выше';
