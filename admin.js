@@ -367,7 +367,15 @@ function renderCategoryList(){
     const actions=document.createElement('div');actions.className='item-actions';
     const rename=document.createElement('button');rename.textContent='Переименовать';rename.onclick=async()=>{const name=prompt('Новое название категории',category.name);if(!name?.trim())return;const {error}=await supabase.from('product_categories').update({name:name.trim()}).eq('id',category.id);if(error)message('category-message',error.message);else await loadCategories();};
     const toggle=document.createElement('button');toggle.textContent=category.active?'Скрыть':'Показать';toggle.onclick=async()=>{const {error}=await supabase.from('product_categories').update({active:!category.active}).eq('id',category.id);if(error)message('category-message',error.message);else await loadCategories();};
-    actions.append(rename,toggle);row.append(copy,actions);list.append(row);
+    const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.className='danger';del.onclick=async()=>{
+      const {count,error:countError}=await supabase.from('products').select('id',{count:'exact',head:true}).eq('category_id',category.id);
+      if(countError){message('category-message','Не удалось проверить товары категории: '+countError.message);return;}
+      if(count>0){message('category-message','В этой категории есть товары. Сначала перенесите их в другую категорию или скройте категорию.');return;}
+      if(!confirm('Удалить категорию «'+category.name+'»?'))return;
+      const {error}=await supabase.from('product_categories').delete().eq('id',category.id);
+      if(error)message('category-message','Не удалось удалить категорию: '+error.message);else{message('category-message','Категория удалена.');await loadCategories();}
+    };
+    actions.append(rename,toggle,del);row.append(copy,actions);list.append(row);
   });
 }
 $('category-form').addEventListener('submit',async event=>{
@@ -408,13 +416,28 @@ function renderOptionGroups(){
         const {error}=await supabase.from('option_values').update({active:!v.active}).eq('id',v.id);
         if(error)message('option-value-message','Не удалось изменить вариант: '+error.message);else await loadOptionGroups();
       };
-      line.append(label,edit,toggle);values.append(line);
+      const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.className='danger';del.onclick=async()=>{
+        if(!confirm('Удалить вариант «'+v.name+'»?'))return;
+        const {error}=await supabase.from('option_values').delete().eq('id',v.id);
+        if(error)message('option-value-message','Не удалось удалить вариант: '+error.message);else{message('option-value-message','Вариант удалён.');await loadOptionGroups();}
+      };
+      line.append(label,edit,toggle,del);values.append(line);
     });
     copy.append(values);
     const actions=document.createElement('div');actions.className='item-actions';
     const toggle=document.createElement('button');toggle.textContent=group.active?'Скрыть':'Показать';toggle.onclick=async()=>{const {error}=await supabase.from('option_groups').update({active:!group.active}).eq('id',group.id);if(error)message('option-group-message',error.message);else await loadOptionGroups();};
-    const rename=document.createElement('button');rename.textContent='Изменить';rename.onclick=async()=>{const name=prompt('Название группы',group.name);if(!name?.trim())return;const {error}=await supabase.from('option_groups').update({name:name.trim()}).eq('id',group.id);if(error)message('option-group-message',error.message);else await loadOptionGroups();};
-    actions.append(rename,toggle);row.append(copy,actions);list.append(row);
+    const rename=document.createElement('button');rename.textContent='Изменить';rename.onclick=async()=>{
+      const name=prompt('Название группы',group.name);if(!name?.trim())return;
+      const description=prompt('Подсказка для покупателя',group.description||'');if(description===null)return;
+      const {error}=await supabase.from('option_groups').update({name:name.trim(),description:description.trim()}).eq('id',group.id);
+      if(error)message('option-group-message','Не удалось изменить группу: '+error.message);else await loadOptionGroups();
+    };
+    const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.className='danger';del.onclick=async()=>{
+      if(!confirm('Удалить группу «'+group.name+'» вместе со всеми вариантами и связями с товарами?'))return;
+      const {error}=await supabase.from('option_groups').delete().eq('id',group.id);
+      if(error)message('option-group-message','Не удалось удалить группу: '+error.message);else{message('option-group-message','Группа и её варианты удалены.');await loadOptionGroups();}
+    };
+    actions.append(rename,toggle,del);row.append(copy,actions);list.append(row);
   });
 }
 function renderProductOptionChecks(selected=[]){
