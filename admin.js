@@ -197,7 +197,7 @@ async function deleteProductPhoto(photo) {
   await loadProductImages($('product-id').value);
 }
 function resetProductForm() { clearNewProductImagePreviews(); $('product-form').reset(); $('product-id').value = ''; $('product-active').checked = true; $('product-image-list').replaceChildren(); $('new-product-image-preview').textContent = 'Новые фотографии появятся здесь до сохранения.'; $('product-form').hidden = true; message('product-message',''); }
-$('new-product').addEventListener('click', () => { resetProductForm(); $('product-form').hidden = false; $('product-form-title').textContent = 'Новый товар'; $('product-form').scrollIntoView({behavior:'smooth',block:'center'}); });
+$('new-product').addEventListener('click', () => { resetProductForm(); renderProductOptionChecks([]); $('product-form').hidden = false; $('product-form-title').textContent = 'Новый товар'; $('product-form').scrollIntoView({behavior:'smooth',block:'center'}); });
 $('cancel-product').addEventListener('click', resetProductForm);
 $('product-form').addEventListener('submit', async event => {
   event.preventDefault();
