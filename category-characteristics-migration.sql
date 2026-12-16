@@ -28,6 +28,14 @@ create policy "admin manages category option groups"
 grant select on public.category_option_groups to anon, authenticated;
 grant insert, update, delete on public.category_option_groups to authenticated;
 
+-- На всякий случай связываем товары с категорией по старому текстовому полю,
+-- если при предыдущем переносе category_id остался пустым.
+update public.products p
+set category_id = c.id
+from public.product_categories c
+where p.category_id is null
+  and (lower(trim(p.category)) = lower(c.slug) or lower(trim(p.category)) = lower(c.name));
+
 -- Переносим старые настройки каждого товара на его категорию.
 -- Если одна и та же группа уже назначена категории, повторный запуск не создаст дубль.
 insert into public.category_option_groups (category_id, group_id, sort_order, required_override)
