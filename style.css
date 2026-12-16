@@ -177,3 +177,57 @@ body.gallery-open{overflow:hidden}
  .seasonal-caption p{font-size:11px;line-height:1.75}
 }
 @media(prefers-reduced-motion:reduce){.seasonal-track{scroll-behavior:auto}}
+
+
+/* Seasonal slide: white caption area with optional price tag on the right */
+.seasonal-caption{
+  text-align:left;
+  padding:22px 24px 24px;
+  background:#fff;
+  border-radius:0 0 12px 12px;
+  box-shadow:0 16px 38px #34433712;
+}
+.seasonal-caption>span{
+  display:block;
+  color:#9a8175;
+  font-size:9px;
+  letter-spacing:1.6px;
+  margin-bottom:11px;
+}
+.seasonal-caption-content{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+}
+.seasonal-caption-copy{min-width:0;flex:1}
+.seasonal-caption h3{
+  color:#353b34;
+  font:500 25px/1.2 'Playfair Display';
+  margin:0 0 7px;
+}
+.seasonal-caption p{
+  color:#73796f;
+  font-size:12px;
+  line-height:1.7;
+  margin:0;
+  max-width:560px;
+}
+.seasonal-price{
+  flex:0 0 auto;
+  max-width:190px;
+  padding:13px 17px;
+  border-radius:12px;
+  background:#f7eee7;
+  color:#684938;
+  font:800 14px/1.35 Manrope,Arial,sans-serif;
+  text-align:center;
+  white-space:normal;
+}
+@media(max-width:600px){
+  .seasonal-caption{padding:17px 15px 19px}
+  .seasonal-caption-content{gap:10px}
+  .seasonal-caption h3{font-size:20px}
+  .seasonal-caption p{font-size:10px;line-height:1.6}
+  .seasonal-price{max-width:112px;padding:10px 11px;font-size:11px;border-radius:10px}
+}
