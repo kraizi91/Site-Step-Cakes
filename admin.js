@@ -86,17 +86,6 @@ $('product-images').addEventListener('change', renderNewProductImagePreviews);
 function showLogin(text='') { dashboard.hidden = true; loginView.hidden = false; message('login-message', text); }
 function showDashboard(user) { loginView.hidden = true; dashboard.hidden = false; $('account-label').textContent = user.email || 'Авторизованный администратор'; }
 
-if (!configured) {
-  showLogin('Панель подготовлена. Для включения доступа сначала подключите проект Supabase по инструкции в README.');
-  $('login-form').querySelector('button').disabled = true;
-} else {
-  supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
-  await checkSession();
-  supabase.auth.onAuthStateChange((_event, session) => {
-    if (session?.user) void verifyAdmin(session.user);
-    else showLogin();
-  });
-}
 
 async function verifyAdmin(user) {
   const { data, error } = await supabase.from('admin_users').select('id').eq('id', user.id).maybeSingle();
@@ -463,3 +452,29 @@ $('option-value-form').addEventListener('submit',async event=>{
   const {error}=await supabase.from('option_values').insert(item);if(error){message('option-value-message','Не удалось добавить вариант: '+error.message);return;}
   $('option-value-name').value='';$('option-value-description').value='';$('option-value-price').value='0';message('option-value-message','Вариант добавлен.');await loadOptionGroups();
 });
+
+ 
+// Запускаем Supabase только после регистрации всех обработчиков форм.
+// Иначе медленная проверка сохранённой сессии может оставить формы без submit-handler,
+// из-за чего браузер отправит форму обычным способом и перезагрузит страницу.
+async function initializeAdmin() {
+  if (!configured) {
+    showLogin('Панель подготовлена. Для включения доступа сначала подключите проект Supabase по инструкции в README.');
+    $('login-form').querySelector('button').disabled = true;
+    return;
+  }
+  try {
+    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    supabase.auth.onAuthStateChange((_event, session) => {
+      if (session?.user) void verifyAdmin(session.user);
+      else showLogin();
+    });
+    await checkSession();
+  } catch (error) {
+    console.error('Step Cakes admin initialization:', error);
+    showLogin('Не удалось проверить вход. Обновите страницу и попробуйте ещё раз.');
+  }
+}
+void initializeAdmin();
