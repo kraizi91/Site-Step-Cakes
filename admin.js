@@ -39,6 +39,41 @@ function openPhotoPreview(url, alt) {
   image.src = url; image.alt = alt || 'Фотография товара';
   overlay.hidden = false;
 }
+let pendingProductImageUrls = [];
+
+function clearNewProductImagePreviews() {
+  pendingProductImageUrls.forEach(url => URL.revokeObjectURL(url));
+  pendingProductImageUrls = [];
+  const preview = $('new-product-image-preview');
+  if (preview) preview.replaceChildren();
+}
+function renderNewProductImagePreviews() {
+  clearNewProductImagePreviews();
+  const input = $('product-images');
+  const preview = $('new-product-image-preview');
+  const files = Array.from(input.files || []);
+  if (!files.length) { preview.textContent = 'Новые фотографии появятся здесь до сохранения.'; return; }
+  files.forEach((file, index) => {
+    const url = URL.createObjectURL(file);
+    pendingProductImageUrls.push(url);
+    const card = document.createElement('div'); card.className = 'product-photo new-product-photo';
+    const img = document.createElement('img'); img.src = url; img.alt = file.name; img.tabIndex = 0;
+    img.title = 'Нажмите, чтобы увеличить';
+    img.addEventListener('click', () => openPhotoPreview(url, file.name));
+    img.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openPhotoPreview(url, file.name); } });
+    const label = document.createElement('small'); label.textContent = file.name;
+    const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'danger'; remove.textContent = 'Убрать';
+    remove.addEventListener('click', () => {
+      const transfer = new DataTransfer();
+      Array.from(input.files).forEach((selected, selectedIndex) => { if (selectedIndex !== index) transfer.items.add(selected); });
+      input.files = transfer.files;
+      renderNewProductImagePreviews();
+    });
+    card.append(img, label, remove); preview.append(card);
+  });
+}
+$('product-images').addEventListener('change', renderNewProductImagePreviews);
+
 function showLogin(text='') { dashboard.hidden = true; loginView.hidden = false; message('login-message', text); }
 function showDashboard(user) { loginView.hidden = true; dashboard.hidden = false; $('account-label').textContent = user.email || 'Авторизованный администратор'; }
 
@@ -156,7 +191,7 @@ async function deleteProductPhoto(photo) {
   }
   await loadProductImages($('product-id').value);
 }
-function resetProductForm() { $('product-form').reset(); $('product-id').value = ''; $('product-active').checked = true; $('product-form').hidden = true; message('product-message',''); }
+function resetProductForm() { clearNewProductImagePreviews(); $('product-form').reset(); $('product-id').value = ''; $('product-active').checked = true; $('product-image-list').replaceChildren(); $('new-product-image-preview').textContent = 'Новые фотографии появятся здесь до сохранения.'; $('product-form').hidden = true; message('product-message',''); }
 $('new-product').addEventListener('click', () => { resetProductForm(); $('product-form').hidden = false; $('product-form-title').textContent = 'Новый товар'; $('product-form').scrollIntoView({behavior:'smooth',block:'center'}); });
 $('cancel-product').addEventListener('click', resetProductForm);
 $('product-form').addEventListener('submit', async event => {
