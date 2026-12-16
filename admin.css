@@ -461,3 +461,16 @@
   .option-value-row button { flex:1; min-width:0; font-size:11px; padding:7px 5px; }
   .option-add-group,.option-add-value { width:100%; min-height:45px; }
 }
+
+/* Branded dialogs for editing categories and options */
+.admin-dialog-backdrop{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(35,27,23,.58);backdrop-filter:blur(3px)}
+.admin-dialog{width:min(100%,480px);max-height:min(88vh,720px);overflow:auto;background:#fffdfa;border:1px solid #eadfd7;border-radius:20px;padding:24px;box-shadow:0 24px 80px rgba(20,12,8,.28);display:grid;gap:17px}
+.admin-dialog h3{margin:0 0 2px;color:#4f3c34;font:600 25px 'Playfair Display',serif}
+.admin-dialog-field{display:grid;gap:8px;color:#5d4c43;font-weight:600;font-size:14px}
+.admin-dialog-field input,.admin-dialog-field textarea{width:100%;box-sizing:border-box;border:1px solid #e3d8d0;border-radius:11px;padding:13px 14px;background:#fff;color:#302824;font:inherit;font-weight:400;min-height:48px}
+.admin-dialog-field textarea{resize:vertical;min-height:90px}
+.admin-dialog-field input:focus,.admin-dialog-field textarea:focus{outline:2px solid rgba(164,103,124,.28);border-color:#a4677c}
+.admin-dialog-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:3px}
+.admin-dialog-actions button{min-height:46px;padding:10px 20px}
+.admin-dialog-error{margin:0;color:#a33d48;font-size:13px}
+@media(max-width:520px){.admin-dialog-backdrop{align-items:flex-end;padding:10px}.admin-dialog{width:100%;border-radius:20px 20px 14px 14px;padding:22px 18px max(22px,env(safe-area-inset-bottom));gap:15px}.admin-dialog h3{font-size:23px}.admin-dialog-actions{display:grid;grid-template-columns:1fr 1fr}.admin-dialog-actions button{width:100%;min-height:48px}}
