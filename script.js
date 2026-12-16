@@ -120,6 +120,98 @@ document.querySelector('#menu').addEventListener('click',()=>{
 const n=document.querySelector('nav');n.style.display=n.style.display==='flex'?'none':'flex';n.style.position='absolute';n.style.top='68px';n.style.left='0';n.style.right='0';n.style.padding='22px';n.style.background='#faf7f2';n.style.flexDirection='column';
 });
 
+// Управление праздничной каруселью включается сразу, независимо от Supabase.
+function setupSeasonalSlider() {
+  const track = document.querySelector('.seasonal-track');
+  if (!track || track.dataset.sliderReady === 'true') return;
+  track.dataset.sliderReady = 'true';
+
+  let timer = null;
+  let paused = false;
+  let touchStartX = 0;
+
+  const slides = () => Array.from(track.querySelectorAll('.seasonal-slide'));
+
+  function currentSlideIndex() {
+    const cards = slides();
+    if (!cards.length) return 0;
+    const trackCenter = track.getBoundingClientRect().left + track.clientWidth / 2;
+    let nearest = 0;
+    let minDistance = Infinity;
+    cards.forEach((card, index) => {
+      const rect = card.getBoundingClientRect();
+      const distance = Math.abs(rect.left + rect.width / 2 - trackCenter);
+      if (distance < minDistance) {
+        minDistance = distance;
+        nearest = index;
+      }
+    });
+    return nearest;
+  }
+
+  function goToSlide(index) {
+    const cards = slides();
+    if (cards.length < 2) return;
+    const targetIndex = (index + cards.length) % cards.length;
+    const card = cards[targetIndex];
+    const delta = card.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    track.scrollTo({ left: track.scrollLeft + delta, behavior: 'smooth' });
+  }
+
+  function nextSlide() {
+    if (slides().length > 1) goToSlide(currentSlideIndex() + 1);
+  }
+
+  function stopAutoplay() {
+    paused = true;
+    if (timer) window.clearInterval(timer);
+    timer = null;
+  }
+
+  function startAutoplay() {
+    paused = false;
+    if (timer) window.clearInterval(timer);
+    if (slides().length < 2) return;
+    timer = window.setInterval(() => {
+      if (!paused) nextSlide();
+    }, 5000);
+  }
+
+  // Делегирование событий: работает и после замены карточек данными из базы.
+  track.addEventListener('click', (event) => {
+    if (event.target.closest('a, button')) return;
+    nextSlide();
+  });
+
+  track.addEventListener('keydown', (event) => {
+    const slide = event.target.closest('.seasonal-slide');
+    if (!slide || (event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    nextSlide();
+  });
+
+  track.addEventListener('mouseenter', stopAutoplay);
+  track.addEventListener('mouseleave', startAutoplay);
+  track.addEventListener('focusin', stopAutoplay);
+  track.addEventListener('focusout', startAutoplay);
+
+  track.addEventListener('touchstart', (event) => {
+    touchStartX = event.touches[0].clientX;
+    stopAutoplay();
+  }, { passive: true });
+
+  track.addEventListener('touchend', (event) => {
+    const delta = event.changedTouches[0].clientX - touchStartX;
+    touchStartX = 0;
+    if (Math.abs(delta) > 45) nextSlide();
+    window.setTimeout(startAutoplay, 2500);
+  }, { passive: true });
+
+  startAutoplay();
+}
+
+setupSeasonalSlider();
+
 // Публичный праздничный слайдер: загружаем активные карточки из Supabase.
 async function loadPublicSeasonalSlides() {
   const track = document.querySelector('.seasonal-track');
@@ -187,59 +279,6 @@ async function loadPublicSeasonalSlides() {
 
     track.replaceChildren(fragment);
 
-    // Автопрокрутка и переход к следующему слайду по нажатию.
-    let seasonalTimer = null;
-    let seasonalPaused = false;
-    const seasonalSlides = () => Array.from(track.querySelectorAll('.seasonal-slide'));
-
-    function goToSeasonalSlide(nextIndex) {
-      const slides = seasonalSlides();
-      if (slides.length < 2) return;
-      const currentIndex = slides.reduce((best, slide, index) => {
-        const distance = Math.abs(slide.offsetLeft - track.scrollLeft);
-        return distance < best.distance ? { index, distance } : best;
-      }, { index: 0, distance: Infinity }).index;
-      const target = (nextIndex === undefined ? currentIndex + 1 : nextIndex) % slides.length;
-      track.scrollTo({ left: slides[target].offsetLeft - slides[0].offsetLeft, behavior: 'smooth' });
-    }
-
-    function stopSeasonalAutoplay() {
-      seasonalPaused = true;
-      if (seasonalTimer) window.clearInterval(seasonalTimer);
-      seasonalTimer = null;
-    }
-
-    function startSeasonalAutoplay() {
-      seasonalPaused = false;
-      if (seasonalTimer) window.clearInterval(seasonalTimer);
-      if (seasonalSlides().length < 2) return;
-      seasonalTimer = window.setInterval(() => {
-        if (!seasonalPaused) goToSeasonalSlide();
-      }, 5000);
-    }
-
-    track.querySelectorAll('.seasonal-slide').forEach((slide) => {
-      slide.setAttribute('role', 'button');
-      slide.setAttribute('tabindex', '0');
-      slide.setAttribute('aria-label', 'Перейти к следующему праздничному слайду');
-      slide.addEventListener('click', () => goToSeasonalSlide());
-      slide.addEventListener('keydown', (event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          goToSeasonalSlide();
-        }
-      });
-    });
-
-    track.addEventListener('mouseenter', stopSeasonalAutoplay);
-    track.addEventListener('mouseleave', startSeasonalAutoplay);
-    track.addEventListener('focusin', stopSeasonalAutoplay);
-    track.addEventListener('focusout', startSeasonalAutoplay);
-    track.addEventListener('touchstart', stopSeasonalAutoplay, { passive: true });
-    track.addEventListener('touchend', () => {
-      window.setTimeout(startSeasonalAutoplay, 2500);
-    }, { passive: true });
-    startSeasonalAutoplay();
     const hint = document.querySelector('.seasonal-hint');
     if (hint) hint.textContent = 'Листайте в сторону, чтобы увидеть все новогодние слайды ✳';
   } catch (error) {
