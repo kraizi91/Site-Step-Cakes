@@ -17,21 +17,9 @@ values
   ('Сезонное', 'seasonal', 4)
 on conflict (slug) do nothing;
 
--- Категории больше не ограничены четырьмя значениями в старом поле products.category.
-do $
-declare constraint_name text;
-begin
-  for constraint_name in
-    select conname
-    from pg_constraint
-    where conrelid = 'public.products'::regclass
-      and contype = 'c'
-      and pg_get_constraintdef(oid) ilike '%category%'
-  loop
-    execute format('alter table public.products drop constraint %I', constraint_name);
-  end loop;
-end $;
-
+-- Убираем стандартное ограничение CHECK, созданное для старого поля category.
+-- IF EXISTS позволяет безопасно повторно запускать миграцию.
+alter table public.products drop constraint if exists products_category_check;
 alter table public.products
   add column if not exists category_id uuid references public.product_categories(id) on delete set null;
 
