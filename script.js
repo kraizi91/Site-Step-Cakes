@@ -61,7 +61,7 @@ const potatoGallery=[
 "images/potato/IMG_20261206_124726_943.jpg",
 "images/potato/IMG_20261206_124726_944.jpg"
 ];
-const items=[
+const fallbackItems=[
 ["Моти",200,"desserts","Нежные рисовые пирожные с начинкой","moti",motiGallery],
 ["Бенто-торт S · 10 см",2000,"cakes","Компактный торт с индивидуальной надписью","bento-s",bentoGallery],
 ["Бенто-торт M · 12 см",2500,"cakes","Больше места для любимой идеи и декора","bento-m",bento12Gallery],
@@ -71,9 +71,12 @@ const items=[
 ["Пирожное «Картошка»",250,"desserts","Шоколадное пирожное с ягодным декором","potato",potatoGallery],
 ["Капкейки",2100,"sets","Капкейки с кремом, ягодами и декором","cupcakes",cupcakesGallery],
 ];
+let items=[...fallbackItems];
+let activeFilter="all";
 
 const grid=document.querySelector('#products');
-function render(f='all'){
+function render(f=activeFilter){
+activeFilter=f;
 grid.innerHTML=items.filter(x=>f==='all'||x[2]===f).map(x=>{
 const gallery=x[5];
 const image=gallery?gallery[0]:`assets/${x[4]}.svg`;
@@ -113,9 +116,10 @@ card.dataset.index=String(index);
 card.querySelector('img').src=item[5][index];
 card.querySelector('.gallery-count').textContent=`${index+1} / ${item[5].length}`;
 },{passive:true});
-document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{
-document.querySelector('.filters .active').classList.remove('active');b.classList.add('active');render(b.dataset.filter);
-}));
+document.querySelector('.filters').addEventListener('click',event=>{
+const b=event.target.closest('button[data-filter]');if(!b)return;
+document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.filter);
+});
 document.querySelector('#menu').addEventListener('click',()=>{
 const n=document.querySelector('nav');n.style.display=n.style.display==='flex'?'none':'flex';n.style.position='absolute';n.style.top='68px';n.style.left='0';n.style.right='0';n.style.padding='22px';n.style.background='#faf7f2';n.style.flexDirection='column';
 });
@@ -329,3 +333,36 @@ async function loadPublicSeasonalSlides() {
 }
 
 loadPublicSeasonalSlides();
+
+
+// Динамический каталог из Supabase. При недоступности БД остаётся резервный каталог.
+async function loadDynamicCatalog(){
+  try{
+    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
+    const db=createClient('https://bcjbfvbolpmyxgzavfte.supabase.co','sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM');
+    const [{data:categories,error:categoryError},{data:products,error:productError}]=await Promise.all([
+      db.from('product_categories').select('id,name,slug,sort_order').eq('active',true).order('sort_order'),
+      db.from('products').select('id,name,price,category,category_id,description,sort_order,product_images(image_url,sort_order)').eq('active',true).order('sort_order').order('created_at')
+    ]);
+    if(categoryError)throw categoryError;
+    if(productError)throw productError;
+    if(!products?.length)return;
+    const fallbackByName=new Map(fallbackItems.map(item=>[item[0],item]));
+    const categoryById=new Map((categories||[]).map(c=>[c.id,c]));
+    items=products.map(p=>{
+      const fallback=fallbackByName.get(p.name);
+      const photos=(p.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url);
+      const category=categoryById.get(p.category_id)?.slug||p.category||fallback?.[2]||'other';
+      return [p.name,Number(p.price)||0,category,p.description||fallback?.[3]||'',fallback?.[4]||'cake',photos.length?photos:(fallback?.[5]||null)];
+    });
+    const filters=document.querySelector('.filters');
+    filters.replaceChildren();
+    const all=document.createElement('button');all.type='button';all.className='active';all.dataset.filter='all';all.textContent='Всё сладкое';filters.append(all);
+    (categories||[]).forEach(category=>{
+      if(!items.some(item=>item[2]===category.slug))return;
+      const button=document.createElement('button');button.type='button';button.dataset.filter=category.slug;button.textContent=category.name;filters.append(button);
+    });
+    render('all');
+  }catch(error){console.error('Step Cakes: динамический каталог недоступен, используем резервные данные.',error);}
+}
+loadDynamicCatalog();
