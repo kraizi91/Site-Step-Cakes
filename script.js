@@ -120,26 +120,33 @@ document.querySelector('#menu').addEventListener('click',()=>{
 const n=document.querySelector('nav');n.style.display=n.style.display==='flex'?'none':'flex';n.style.position='absolute';n.style.top='68px';n.style.left='0';n.style.right='0';n.style.padding='22px';n.style.background='#faf7f2';n.style.flexDirection='column';
 });
 
-// Управление праздничной каруселью включается сразу, независимо от Supabase.
+// Управление праздничной каруселью: бесшовный бесконечный цикл.
 function setupSeasonalSlider() {
   const track = document.querySelector('.seasonal-track');
   if (!track) return;
 
   if (track._seasonalTimer) window.clearInterval(track._seasonalTimer);
+  if (track._seasonalScrollHandler) track.removeEventListener('scroll', track._seasonalScrollHandler);
   track.querySelectorAll('[data-loop-clone="true"]').forEach(node => node.remove());
 
   const originals = Array.from(track.querySelectorAll('.seasonal-slide'));
-  if (originals.length < 2) return;
+  const count = originals.length;
+  if (count < 2) return;
 
-  // Копия первого слайда создаёт бесшовный переход после последнего.
-  const firstClone = originals[0].cloneNode(true);
-  firstClone.dataset.loopClone = 'true';
-  firstClone.setAttribute('aria-hidden', 'true');
-  firstClone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
-  track.append(firstClone);
+  // Дублируем всю группу с обеих сторон: переход от последнего к первому
+  // проходит по настоящей карточке-копии, а не через резкий возврат в начало.
+  const makeClones = () => originals.map((slide) => {
+    const clone = slide.cloneNode(true);
+    clone.dataset.loopClone = 'true';
+    clone.setAttribute('aria-hidden', 'true');
+    clone.querySelectorAll('[id]').forEach(node => node.removeAttribute('id'));
+    return clone;
+  });
+  track.prepend(...makeClones());
+  track.append(...makeClones());
 
   let paused = false;
-  let touchStartX = 0;
+  let scrollEndTimer = 0;
   let resetting = false;
 
   function cards() {
@@ -158,56 +165,77 @@ function setupSeasonalSlider() {
     return best;
   }
 
-  function go(index) {
-    const all = cards();
-    const target = all[index];
+  function jumpTo(index) {
+    const target = cards()[index];
     if (!target) return;
-    const dx = target.getBoundingClientRect().left - track.getBoundingClientRect().left;
-    track.scrollTo({ left: track.scrollLeft + dx, behavior: 'smooth' });
+    const left = track.scrollLeft + target.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    const oldSnap = track.style.scrollSnapType;
+    const oldBehavior = track.style.scrollBehavior;
+    track.style.scrollSnapType = 'none';
+    track.style.scrollBehavior = 'auto';
+    track.scrollLeft = left;
+    track.style.scrollSnapType = oldSnap;
+    track.style.scrollBehavior = oldBehavior;
   }
 
-  function next() {
-    const all = cards();
-    if (all.length < 2) return;
-    const index = currentIndex();
-    go(index >= originals.length - 1 ? originals.length : index + 1);
-  }
-
-  function resetAfterClone() {
+  function normalizePosition() {
     if (resetting) return;
-    const all = cards();
-    const clone = all[originals.length];
-    if (!clone) return;
-    const r = clone.getBoundingClientRect();
-    const trackRect = track.getBoundingClientRect();
-    if (Math.abs((r.left + r.width / 2) - (trackRect.left + track.clientWidth / 2)) < 8) {
+    const index = currentIndex();
+    if (index >= count * 2) {
       resetting = true;
-      track.scrollTo({ left: 0, behavior: 'instant' });
+      jumpTo(index - count);
+      requestAnimationFrame(() => { resetting = false; });
+    } else if (index < count) {
+      resetting = true;
+      jumpTo(index + count);
       requestAnimationFrame(() => { resetting = false; });
     }
   }
 
-  track.addEventListener('scroll', resetAfterClone, { passive: true });
+  function go(index) {
+    const target = cards()[index];
+    if (!target) return;
+    const left = track.scrollLeft + target.getBoundingClientRect().left - track.getBoundingClientRect().left;
+    track.scrollTo({ left, behavior: 'smooth' });
+  }
+
+  function next() {
+    const index = currentIndex();
+    go(index + 1);
+  }
+
+  function onScroll() {
+    window.clearTimeout(scrollEndTimer);
+    scrollEndTimer = window.setTimeout(normalizePosition, 140);
+  }
+  track._seasonalScrollHandler = onScroll;
+  track.addEventListener('scroll', onScroll, { passive: true });
+
+  // Стартуем на первом оригинальном слайде, оставляя копии до и после него.
+  requestAnimationFrame(() => jumpTo(count));
+
   track.addEventListener('click', event => {
     if (event.target.closest('a,button')) return;
     next();
   });
   track.addEventListener('keydown', event => {
     if (event.target.closest('.seasonal-slide') && (event.key === 'Enter' || event.key === ' ')) {
-      event.preventDefault(); next();
+      event.preventDefault();
+      next();
     }
   });
   track.addEventListener('mouseenter', () => { paused = true; });
   track.addEventListener('mouseleave', () => { paused = false; });
   track.addEventListener('focusin', () => { paused = true; });
   track.addEventListener('focusout', () => { paused = false; });
-  track.addEventListener('touchstart', event => { touchStartX = event.touches[0].clientX; paused = true; }, { passive: true });
+  track.addEventListener('touchstart', () => { paused = true; }, { passive: true });
   track.addEventListener('touchend', () => {
-    touchStartX = 0;
     window.setTimeout(() => { paused = false; }, 2500);
   }, { passive: true });
 
-  track._seasonalTimer = window.setInterval(() => { if (!paused) next(); }, 5000);
+  track._seasonalTimer = window.setInterval(() => {
+    if (!paused) next();
+  }, 5000);
 }
 setupSeasonalSlider();
 
