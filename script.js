@@ -159,6 +159,7 @@ async function loadPublicSeasonalSlides() {
         img.src = slide.image_url;
         img.alt = slide.title || 'Праздничный слайд Step Cakes';
         img.loading = 'lazy';
+        img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
         art.append(img);
       } else {
         const ornament = document.createElement('span');
