@@ -346,7 +346,7 @@ function renderCategoryList(){
     const meta=document.createElement('small');meta.textContent='Код: '+category.slug+' · '+(category.active?'Активна':'Скрыта');
     copy.append(title,meta);
     const actions=document.createElement('div');actions.className='item-actions';
-    const rename=document.createElement('button');rename.textContent='Переименовать';rename.onclick=async()=>{const name=prompt('Новое название категории',category.name);if(!name?.trim())return;const {error}=await supabase.from('product_categories').update({name:name.trim()}).eq('id',category.id);if(error)message('category-message',error.message);else await loadCategories();};
+    const rename=document.createElement('button');rename.textContent='Переименовать';rename.onclick=async()=>{const values=await openOptionDialog({title:'Переименовать категорию',nameLabel:'Название категории',nameValue:category.name,submitLabel:'Сохранить'});if(!values)return;const {error}=await supabase.from('product_categories').update({name:values.name}).eq('id',category.id);if(error)message('category-message',error.message);else await loadCategories();};
     const toggle=document.createElement('button');toggle.textContent=category.active?'Скрыть':'Показать';toggle.onclick=async()=>{const {error}=await supabase.from('product_categories').update({active:!category.active}).eq('id',category.id);if(error)message('category-message',error.message);else await loadCategories();};
     const del=document.createElement('button');del.type='button';del.textContent='Удалить';del.className='danger';del.onclick=async()=>{
       const {count,error:countError}=await supabase.from('products').select('id',{count:'exact',head:true}).eq('category_id',category.id);
@@ -413,6 +413,28 @@ async function loadOptionGroups(categoryId){
   });
   renderOptionGroups();
 }
+function openOptionDialog({title, nameLabel='Название', nameValue='', descriptionLabel='', descriptionValue='', priceValue=null, submitLabel='Сохранить'}) {
+  return new Promise(resolve => {
+    const overlay=document.createElement('div');overlay.className='admin-dialog-backdrop';
+    const dialog=document.createElement('form');dialog.className='admin-dialog';
+    const heading=document.createElement('h3');heading.textContent=title;
+    const nameWrap=document.createElement('label');nameWrap.className='admin-dialog-field';nameWrap.textContent=nameLabel;
+    const nameInput=document.createElement('input');nameInput.type='text';nameInput.value=nameValue;nameInput.maxLength=100;nameInput.required=true;nameWrap.append(nameInput);
+    dialog.append(heading,nameWrap);
+    let descriptionInput=null,priceInput=null;
+    if(descriptionLabel){const wrap=document.createElement('label');wrap.className='admin-dialog-field';wrap.textContent=descriptionLabel;descriptionInput=document.createElement('textarea');descriptionInput.rows=3;descriptionInput.value=descriptionValue;descriptionInput.maxLength=250;wrap.append(descriptionInput);dialog.append(wrap);}
+    if(priceValue!==null){const wrap=document.createElement('label');wrap.className='admin-dialog-field';wrap.textContent='Доплата, ₽';priceInput=document.createElement('input');priceInput.type='number';priceInput.min='0';priceInput.step='1';priceInput.value=String(priceValue);priceInput.required=true;wrap.append(priceInput);dialog.append(wrap);}
+    const error=document.createElement('p');error.className='admin-dialog-error';error.hidden=true;dialog.append(error);
+    const actions=document.createElement('div');actions.className='admin-dialog-actions';
+    const cancel=document.createElement('button');cancel.type='button';cancel.className='secondary';cancel.textContent='Отмена';
+    const save=document.createElement('button');save.type='submit';save.className='primary';save.textContent=submitLabel;
+    actions.append(cancel,save);dialog.append(actions);overlay.append(dialog);document.body.append(overlay);
+    const close=value=>{overlay.remove();resolve(value);};
+    cancel.addEventListener('click',()=>close(null));overlay.addEventListener('click',event=>{if(event.target===overlay)close(null);});
+    dialog.addEventListener('submit',event=>{event.preventDefault();if(priceInput&&(!Number.isFinite(Number(priceInput.value))||Number(priceInput.value)<0)){error.textContent='Укажите корректную доплату (не меньше 0).';error.hidden=false;return;}close({name:nameInput.value.trim(),description:descriptionInput?.value.trim()||'',price:priceInput?Number(priceInput.value):0});});
+    nameInput.focus();
+  });
+}
 function renderOptionGroups(){
   const list=$('option-group-list');if(!list)return;list.replaceChildren();
   if(!cachedOptionGroups.length){
@@ -430,9 +452,8 @@ function renderOptionGroups(){
     copy.append(title,meta);
     const actions=document.createElement('div');actions.className='option-group-actions';
     const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.addEventListener('click',async()=>{
-      const name=prompt('Название характеристики',group.name);if(!name?.trim())return;
-      const description=prompt('Подсказка для покупателя',group.description||'');if(description===null)return;
-      const {error}=await supabase.from('option_groups').update({name:name.trim(),description:description.trim()}).eq('id',group.id);
+      const values=await openOptionDialog({title:'Изменить характеристику',nameLabel:'Название характеристики',nameValue:group.name,descriptionLabel:'Подсказка для покупателя',descriptionValue:group.description||'',submitLabel:'Сохранить изменения'});if(!values)return;
+      const {error}=await supabase.from('option_groups').update({name:values.name,description:values.description}).eq('id',group.id);
       if(error)message('option-group-message','Не удалось изменить характеристику: '+error.message);else await loadOptionGroups(selectedOptionCategoryId);
     });
     const toggle=document.createElement('button');toggle.type='button';toggle.textContent=group.active?'Скрыть':'Показать';toggle.addEventListener('click',async()=>{
@@ -451,9 +472,8 @@ function renderOptionGroups(){
         const line=document.createElement('div');line.className='option-value-row';
         const label=document.createElement('span');label.className='option-value-name';label.textContent=value.name+(Number(value.price_delta)?' (+'+Number(value.price_delta).toLocaleString('ru-RU')+' ₽)':'')+(value.active?'':' · скрыт');
         const editValue=document.createElement('button');editValue.type='button';editValue.textContent='Изменить';editValue.addEventListener('click',async()=>{
-          const name=prompt('Название варианта',value.name);if(!name?.trim())return;
-          const price=prompt('Доплата в рублях',String(value.price_delta||0));if(price===null||!Number.isFinite(Number(price)))return;
-          const {error}=await supabase.from('option_values').update({name:name.trim(),price_delta:Number(price)}).eq('id',value.id);
+          const values=await openOptionDialog({title:'Изменить вариант',nameLabel:'Название варианта',nameValue:value.name,priceValue:value.price_delta||0,submitLabel:'Сохранить изменения'});if(!values)return;
+          const {error}=await supabase.from('option_values').update({name:values.name,price_delta:values.price}).eq('id',value.id);
           if(error)message('option-group-message','Не удалось изменить вариант: '+error.message);else await loadOptionGroups(selectedOptionCategoryId);
         });
         const toggleValue=document.createElement('button');toggleValue.type='button';toggleValue.textContent=value.active?'Скрыть':'Показать';toggleValue.addEventListener('click',async()=>{
@@ -469,9 +489,8 @@ function renderOptionGroups(){
       });
       const addValue=document.createElement('button');addValue.type='button';addValue.className='secondary compact option-add-value';addValue.textContent='+ Добавить вариант';
       addValue.addEventListener('click',async()=>{
-        const name=prompt('Название нового варианта');if(!name?.trim())return;
-        const rawPrice=prompt('Доплата в рублях (если нет — 0)','0');if(rawPrice===null||!Number.isFinite(Number(rawPrice)))return;
-        const {error}=await supabase.from('option_values').insert({group_id:group.id,name:name.trim(),price_delta:Number(rawPrice),sort_order:(group.option_values||[]).length});
+        const values=await openOptionDialog({title:'Новый вариант',nameLabel:'Название варианта',priceValue:0,submitLabel:'Добавить вариант'});if(!values)return;
+        const {error}=await supabase.from('option_values').insert({group_id:group.id,name:values.name,price_delta:values.price,sort_order:(group.option_values||[]).length});
         if(error)message('option-group-message','Не удалось добавить вариант: '+error.message);else await loadOptionGroups(selectedOptionCategoryId);
       });
       card.append(values,addValue);
