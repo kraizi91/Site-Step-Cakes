@@ -119,3 +119,77 @@ document.querySelector('.filters .active').classList.remove('active');b.classLis
 document.querySelector('#menu').addEventListener('click',()=>{
 const n=document.querySelector('nav');n.style.display=n.style.display==='flex'?'none':'flex';n.style.position='absolute';n.style.top='68px';n.style.left='0';n.style.right='0';n.style.padding='22px';n.style.background='#faf7f2';n.style.flexDirection='column';
 });
+
+// Публичный праздничный слайдер: загружаем активные карточки из Supabase.
+async function loadPublicSeasonalSlides() {
+  const track = document.querySelector('.seasonal-track');
+  if (!track) return;
+
+  try {
+    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
+    const supabase = createClient(
+      'https://bcjbfvbolpmyxgzavfte.supabase.co',
+      'sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM'
+    );
+
+    const { data, error } = await supabase
+      .from('seasonal_slides')
+      .select('title, subtitle, image_url, sort_order')
+      .eq('active', true)
+      .order('sort_order', { ascending: true })
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('Step Cakes: не удалось загрузить праздничные слайды:', error);
+      return;
+    }
+    if (!data || data.length === 0) return;
+
+    const fragment = document.createDocumentFragment();
+    data.forEach((slide) => {
+      const article = document.createElement('article');
+      article.className = 'seasonal-slide';
+
+      const art = document.createElement('div');
+      art.className = 'seasonal-art seasonal-art--snow seasonal-art--database';
+
+      if (slide.image_url) {
+        const img = document.createElement('img');
+        img.className = 'seasonal-admin-photo';
+        img.src = slide.image_url;
+        img.alt = slide.title || 'Праздничный слайд Step Cakes';
+        img.loading = 'lazy';
+        art.append(img);
+      } else {
+        const ornament = document.createElement('span');
+        ornament.className = 'seasonal-main';
+        ornament.textContent = '✧ Step Cakes ✧';
+        art.append(ornament);
+      }
+
+      const caption = document.createElement('div');
+      caption.className = 'seasonal-caption';
+
+      const label = document.createElement('span');
+      label.textContent = 'НОВОГОДНЕЕ НАСТРОЕНИЕ · STEP CAKES';
+
+      const heading = document.createElement('h3');
+      heading.textContent = slide.title || 'Праздничное настроение';
+
+      const description = document.createElement('p');
+      description.textContent = slide.subtitle || '';
+
+      caption.append(label, heading, description);
+      article.append(art, caption);
+      fragment.append(article);
+    });
+
+    track.replaceChildren(fragment);
+    const hint = document.querySelector('.seasonal-hint');
+    if (hint) hint.textContent = 'Листайте в сторону, чтобы увидеть все новогодние слайды ✳';
+  } catch (error) {
+    console.error('Step Cakes: ошибка подключения праздничного слайдера:', error);
+  }
+}
+
+loadPublicSeasonalSlides();
