@@ -207,3 +207,201 @@
   #slide-list .item-actions button { font-size: 10px; }
 }
 
+/* Categories: clear cards and larger touch controls */
+#category-list .item {
+  padding: 17px 19px;
+  gap: 16px;
+  border-radius: 8px;
+  border-color: #eadfd8;
+  box-shadow: 0 3px 12px rgba(65, 43, 32, .035);
+}
+#category-list .item-copy b,
+#option-group-list > .item-copy b {
+  font-size: 16px;
+  line-height: 1.45;
+}
+#category-list .item-copy small {
+  margin-top: 7px;
+  font-size: 13px;
+}
+#category-list .item-actions { gap: 8px; flex-wrap: nowrap; }
+#category-list .item-actions button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+/* Option groups: visually separate each group and its available values */
+#option-group-list { gap: 14px; }
+#option-group-list > .option-group-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 16px;
+  padding: 19px;
+  border-radius: 8px;
+  border-color: #eadfd8;
+  box-shadow: 0 3px 12px rgba(65, 43, 32, .035);
+}
+#option-group-list .item-copy { min-width: 0; }
+#option-group-list .item-copy > b {
+  display: block;
+  font-size: 17px;
+  line-height: 1.4;
+}
+#option-group-list .item-copy > small {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#option-group-list .option-value-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+#option-group-list .option-value-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 1px solid #f0e7e1;
+  border-radius: 6px;
+  background: #fdfaf8;
+}
+#option-group-list .option-value-row small {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: #65534b;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#option-group-list .option-value-row button {
+  min-height: 36px;
+  padding: 7px 10px;
+  border-radius: 5px;
+  font-size: 11px;
+}
+#option-group-list > .option-group-item > .item-actions {
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+#option-group-list > .option-group-item > .item-actions button {
+  min-height: 42px;
+  padding: 9px 13px;
+  border-radius: 6px;
+  font-size: 11px;
+}
+
+/* More readable forms in the categories and options sections */
+#categories-panel .editor,
+#options-panel .editor {
+  padding: 22px;
+  border-radius: 8px;
+  box-shadow: 0 3px 14px rgba(65, 43, 32, .035);
+}
+#categories-panel .editor h3,
+#options-panel .editor h3 { font-size: 24px; }
+#categories-panel label,
+#options-panel label { font-size: 12px; }
+#categories-panel input,
+#options-panel input,
+#categories-panel select,
+#options-panel select,
+#categories-panel textarea,
+#options-panel textarea {
+  min-height: 46px;
+  padding: 12px 13px;
+  border-radius: 6px;
+  font-size: 14px;
+}
+#categories-panel textarea,
+#options-panel textarea { min-height: 76px; }
+#categories-panel .primary,
+#options-panel .primary {
+  min-height: 46px;
+  padding: 11px 17px;
+  font-size: 12px;
+}
+#options-panel .option-check-list { gap: 9px; padding: 14px; border-radius: 6px; }
+#options-panel .option-check {
+  min-height: 42px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+#options-panel .option-check input { min-height: 17px; padding: 0; }
+
+@media (max-width: 600px) {
+  #category-list { gap: 12px; }
+  #category-list .item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 15px;
+    border-radius: 9px;
+  }
+  #category-list .item-copy b { font-size: 17px; }
+  #category-list .item-copy small { font-size: 13px; }
+  #category-list .item-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  #category-list .item-actions button {
+    min-height: 46px;
+    padding: 9px 6px;
+    font-size: 11px;
+  }
+  #option-group-list > .option-group-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+    padding: 15px;
+    border-radius: 9px;
+  }
+  #option-group-list .item-copy > b { font-size: 17px; }
+  #option-group-list .item-copy > small { font-size: 13px; }
+  #option-group-list .option-value-row {
+    flex-wrap: wrap;
+    padding: 9px;
+  }
+  #option-group-list .option-value-row small {
+    flex-basis: 100%;
+    font-size: 13px;
+  }
+  #option-group-list .option-value-row button {
+    flex: 1;
+    min-height: 40px;
+    font-size: 11px;
+  }
+  #option-group-list > .option-group-item > .item-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: 100%;
+  }
+  #option-group-list > .option-group-item > .item-actions button {
+    min-height: 46px;
+    font-size: 11px;
+  }
+  #categories-panel .editor,
+  #options-panel .editor { padding: 16px 13px; }
+  #categories-panel .editor h3,
+  #options-panel .editor h3 { font-size: 22px; }
+  #categories-panel label,
+  #options-panel label { font-size: 12px; }
+  #categories-panel input,
+  #options-panel input,
+  #categories-panel select,
+  #options-panel select,
+  #categories-panel textarea,
+  #options-panel textarea { font-size: 14px; }
+  #categories-panel .actions,
+  #options-panel .actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  #categories-panel .actions button,
+  #options-panel .actions button { width: 100%; }
+}
+
