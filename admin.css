@@ -405,3 +405,27 @@
   #options-panel .actions button { width: 100%; }
 }
 
+/* Destructive actions stay clearly secondary */
+#category-list .item-actions .danger,
+#option-group-list .item-actions .danger,
+#option-group-list .option-value-row .danger {
+  color: #a45e68;
+  border-color: #ead8d5;
+}
+#category-list .item-actions .danger:hover,
+#option-group-list .item-actions .danger:hover,
+#option-group-list .option-value-row .danger:hover {
+  background: #fbf1f1;
+  border-color: #e6caca;
+}
+@media (max-width: 600px) {
+  #category-list .item-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #option-group-list > .option-group-item > .item-actions {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  #option-group-list > .option-group-item > .item-actions button {
+    padding: 8px 4px;
+    font-size: 10px;
+  }
+}
+
