@@ -133,3 +133,48 @@ body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden
 .dynamic-option span{font-size:12px;font-weight:700;color:#302824}
 .dynamic-option small{grid-column:2;color:#897b73;font-size:10px;line-height:1.5}
 .config-loading{padding:18px 0;color:#897b73;font-size:12px;line-height:1.7}
+
+/* Dynamic configurator fields and options created from admin settings */
+.dynamic-option-list input[type="number"],
+.dynamic-option-list textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 13px 14px;
+  border: 1px solid #e8dcd5;
+  border-radius: 5px;
+  background: #fffdfa;
+  color: #302824;
+  font: 13px Manrope, Arial, sans-serif;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s;
+}
+.dynamic-option-list textarea {
+  min-height: 94px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.dynamic-option-list input:focus,
+.dynamic-option-list textarea:focus {
+  border-color: #b56d79;
+  box-shadow: 0 0 0 3px #b56d7918;
+}
+.dynamic-option {
+  min-height: 48px;
+  align-content: start;
+  border-radius: 6px;
+  transition: border-color .18s, background .18s;
+}
+.dynamic-option:has(input:checked) {
+  border-color: #c58c96;
+  background: #fcf7f6;
+}
+.dynamic-option span { line-height: 1.5; }
+@media(max-width:600px) {
+  .dynamic-option-list input[type="number"],
+  .dynamic-option-list textarea { min-height: 46px; font-size: 13px; }
+  .dynamic-option { padding: 12px 10px; }
+  .dynamic-option span { font-size: 12px; }
+  .dynamic-option small { font-size: 10px; }
+}
+
