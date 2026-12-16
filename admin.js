@@ -392,7 +392,21 @@ function renderOptionGroups(){
     const meta=document.createElement('small');meta.textContent=typeNames[group.input_type]+' · '+(group.required?'Обязательно':'Необязательно')+' · '+(group.active?'Активна':'Скрыта');
     copy.append(title,meta);
     const values=document.createElement('div');values.className='option-value-list';
-    (group.option_values||[]).sort((a,b)=>a.sort_order-b.sort_order).forEach(v=>{if(!v.active)return;const line=document.createElement('small');line.textContent=v.name+(Number(v.price_delta)?' (+'+Number(v.price_delta).toLocaleString('ru-RU')+' ₽)':'');values.append(line);});
+    (group.option_values||[]).sort((a,b)=>a.sort_order-b.sort_order).forEach(v=>{
+      const line=document.createElement('div');line.className='option-value-row';
+      const label=document.createElement('small');label.textContent=v.name+(Number(v.price_delta)?' (+'+Number(v.price_delta).toLocaleString('ru-RU')+' ₽)':'')+(v.active?'':' · скрыт');
+      const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.onclick=async()=>{
+        const name=prompt('Название варианта',v.name);if(!name?.trim())return;
+        const price=prompt('Доплата в рублях',String(v.price_delta||0));if(price===null||!Number.isFinite(Number(price)))return;
+        const {error}=await supabase.from('option_values').update({name:name.trim(),price_delta:Number(price)}).eq('id',v.id);
+        if(error)message('option-value-message','Не удалось изменить вариант: '+error.message);else await loadOptionGroups();
+      };
+      const toggle=document.createElement('button');toggle.type='button';toggle.textContent=v.active?'Скрыть':'Показать';toggle.onclick=async()=>{
+        const {error}=await supabase.from('option_values').update({active:!v.active}).eq('id',v.id);
+        if(error)message('option-value-message','Не удалось изменить вариант: '+error.message);else await loadOptionGroups();
+      };
+      line.append(label,edit,toggle);values.append(line);
+    });
     copy.append(values);
     const actions=document.createElement('div');actions.className='item-actions';
     const toggle=document.createElement('button');toggle.textContent=group.active?'Скрыть':'Показать';toggle.onclick=async()=>{const {error}=await supabase.from('option_groups').update({active:!group.active}).eq('id',group.id);if(error)message('option-group-message',error.message);else await loadOptionGroups();};
