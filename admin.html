@@ -64,6 +64,17 @@
             <label>Порядок показа<input id="slide-order" type="number" min="0" step="1" value="0"></label>
             <label class="check"><input id="slide-active" type="checkbox" checked> Показывать на сайте</label>
           </div>
+          <section class="slide-preview-wrap" aria-live="polite">
+            <div class="slide-preview-heading">ПРЕДПРОСМОТР · КАК БУДЕТ ВЫГЛЯДЕТЬ НА САЙТЕ</div>
+            <article class="slide-preview-card">
+              <div class="slide-preview-image-wrap"><img id="slide-preview-image" alt="Предпросмотр праздничного слайда" hidden><div id="slide-preview-placeholder">Выберите фотографию — она появится здесь</div></div>
+              <div class="slide-preview-caption">
+                <span>STEP CAKES · ПРАЗДНИЧНОЕ ПРЕДЛОЖЕНИЕ</span>
+                <div class="slide-preview-content"><div class="slide-preview-copy"><h4 id="slide-preview-title">Название вашего слайда</h4><p id="slide-preview-subtitle">Подпись или описание появится здесь.</p></div><div id="slide-preview-price" class="slide-preview-price" hidden></div></div>
+              </div>
+            </article>
+            <p class="slide-preview-note">Предпросмотр обновляется автоматически при вводе текста и выборе фотографии. Изменения ещё не сохранены.</p>
+          </section>
           <div class="actions"><button class="primary compact" type="submit">Сохранить слайд</button><button id="cancel-slide" class="secondary" type="button">Отмена</button></div>
           <p id="slide-message" class="message" role="status"></p>
         </form>
@@ -73,6 +84,6 @@
     </section>
     <footer>Step Cakes · Панель доступна только авторизованному администратору</footer>
   </main>
-  <script type="module" src="admin.js?v=8"></script>
+  <script type="module" src="admin.js?v=9"></script>
 </body>
 </html>
