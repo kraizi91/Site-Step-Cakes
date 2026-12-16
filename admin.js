@@ -251,12 +251,40 @@ async function loadSlides() {
     actions.append(edit,toggle,del); row.append(copy,actions); $('slide-list').append(row);
   });
 }
+let currentSlideImageUrl = '';
+let slidePreviewObjectUrl = '';
+function refreshSlidePreview() {
+  $('slide-preview-title').textContent = $('slide-title').value.trim() || 'Название вашего слайда';
+  $('slide-preview-subtitle').textContent = $('slide-subtitle').value.trim() || 'Подпись или описание появится здесь.';
+  const price = $('slide-price-label').value.trim();
+  $('slide-preview-price').textContent = price;
+  $('slide-preview-price').hidden = !price;
+}
+function refreshSlidePreviewImage(url) {
+  const image = $('slide-preview-image');
+  const placeholder = $('slide-preview-placeholder');
+  if (url) { image.src = url; image.hidden = false; placeholder.hidden = true; }
+  else { image.removeAttribute('src'); image.hidden = true; placeholder.hidden = false; }
+}
+function clearSlidePreviewObjectUrl() {
+  if (slidePreviewObjectUrl) URL.revokeObjectURL(slidePreviewObjectUrl);
+  slidePreviewObjectUrl = '';
+}
+['slide-title','slide-subtitle','slide-price-label'].forEach(id => $(id).addEventListener('input', refreshSlidePreview));
+$('slide-image').addEventListener('change', () => {
+  clearSlidePreviewObjectUrl();
+  const file = $('slide-image').files[0];
+  if (file && file.type.startsWith('image/')) {
+    slidePreviewObjectUrl = URL.createObjectURL(file);
+    refreshSlidePreviewImage(slidePreviewObjectUrl);
+  } else refreshSlidePreviewImage(currentSlideImageUrl);
+});
 function editSlide(slide) {
   $('slide-form').hidden=false; $('slide-form-title').textContent='Редактировать слайд'; $('slide-id').value=slide.id;
   $('slide-title').value=slide.title; $('slide-subtitle').value=slide.subtitle||''; $('slide-price-label').value=slide.price_label||''; $('slide-order').value=slide.sort_order||0;
-  $('slide-active').checked=slide.active; $('slide-image').value=''; $('slide-form').scrollIntoView({behavior:'smooth',block:'center'});
+  $('slide-active').checked=slide.active; $('slide-image').value=''; clearSlidePreviewObjectUrl(); currentSlideImageUrl=slide.image_url||''; refreshSlidePreviewImage(currentSlideImageUrl); refreshSlidePreview(); $('slide-form').scrollIntoView({behavior:'smooth',block:'center'});
 }
-function resetSlideForm(){ $('slide-form').reset(); $('slide-id').value=''; $('slide-active').checked=true; $('slide-form').hidden=true; message('slide-message',''); }
+function resetSlideForm(){ clearSlidePreviewObjectUrl(); currentSlideImageUrl=''; $('slide-form').reset(); $('slide-id').value=''; $('slide-active').checked=true; refreshSlidePreviewImage(''); refreshSlidePreview(); $('slide-form').hidden=true; message('slide-message',''); }
 $('new-slide').addEventListener('click',()=>{resetSlideForm();$('slide-form').hidden=false;$('slide-form-title').textContent='Новый слайд';$('slide-form').scrollIntoView({behavior:'smooth',block:'center'});});
 $('cancel-slide').addEventListener('click',resetSlideForm);
 $('slide-form').addEventListener('submit',async event=>{
