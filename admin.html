@@ -8,7 +8,7 @@
   <title>Админ-панель — Step Cakes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=10">
+  <link rel="stylesheet" href="admin.css?v=11">
 </head>
 <body>
   <main class="shell">
@@ -41,7 +41,7 @@
             <label>Название<input id="product-name" required maxlength="100"></label>
             <label>Цена, ₽<input id="product-price" type="number" min="0" step="1" required></label>
             <label>Категория<select id="product-category" required></select></label>
-            <div class="wide"><label>Характеристики для этого товара</label><div id="product-option-groups" class="option-check-list"><p class="muted">Сначала создайте характеристики в соответствующем разделе.</p></div></div>
+            
             <label>Порядок показа<input id="product-order" type="number" min="0" step="1" value="0"></label>
             <label class="wide">Описание<textarea id="product-description" rows="3" maxlength="500"></textarea></label>
             <label class="wide">Фотографии товара<input id="product-images" type="file" accept="image/jpeg,image/png,image/webp" multiple><small class="muted">Можно выбрать несколько фотографий, до 8 МБ каждая.</small></label>
@@ -64,29 +64,29 @@
         <div id="category-list" class="item-list"></div>
       </section>
       <section id="options-panel" class="panel" hidden>
-        <div class="section-head"><div><span class="eyebrow">КОНСТРУКТОР ЗАКАЗА</span><h2>Характеристики</h2></div></div>
-        <form id="option-group-form" class="editor">
-          <h3>Создать группу параметров</h3>
-          <div class="form-grid">
-            <label>Название<input id="option-group-name" required maxlength="80" placeholder="Например, Вкус"></label>
-            <label>Тип выбора<select id="option-group-type"><option value="single">Один вариант</option><option value="multiple">Несколько вариантов</option><option value="text">Свободный текст</option><option value="number">Число</option></select></label>
-            <label class="wide">Подсказка<textarea id="option-group-description" rows="2" maxlength="250" placeholder="Пояснение для покупателя"></textarea></label>
-            <label>Порядок показа<input id="option-group-order" type="number" min="0" value="0"></label>
-            <label class="check"><input id="option-group-required" type="checkbox"> Обязательный параметр</label>
+        <div class="section-head"><div><span class="eyebrow">КОНСТРУКТОР ЗАКАЗА</span><h2>Характеристики</h2><p class="muted">Сначала выберите категорию изделия, затем настройте её параметры.</p></div></div>
+        <div id="option-category-view">
+          <div id="option-category-list" class="item-list"><p class="muted">Загружаем категории…</p></div>
+        </div>
+        <div id="option-category-editor" class="option-category-editor" hidden>
+          <div class="option-editor-head">
+            <button id="option-back-categories" class="secondary" type="button">← Все категории</button>
+            <div><span class="eyebrow">НАСТРОЙКА КАТЕГОРИИ</span><h3 id="option-category-title">Категория</h3></div>
           </div>
-          <div class="actions"><button class="primary compact" type="submit">Создать группу</button></div><p id="option-group-message" class="message" role="status"></p>
-        </form>
-        <form id="option-value-form" class="editor">
-          <h3>Добавить вариант</h3>
-          <div class="form-grid">
-            <label>Группа<select id="option-value-group" required></select></label>
-            <label>Название варианта<input id="option-value-name" required maxlength="80" placeholder="Например, Шоколадный"></label>
-            <label>Доплата, ₽<input id="option-value-price" type="number" step="1" value="0"></label>
-            <label class="wide">Описание<textarea id="option-value-description" rows="2" maxlength="180"></textarea></label>
-          </div>
-          <div class="actions"><button class="primary compact" type="submit">Добавить вариант</button></div><p id="option-value-message" class="message" role="status"></p>
-        </form>
-        <div id="option-group-list" class="item-list"></div>
+          <div id="option-group-list" class="item-list"></div>
+          <button id="new-option-group" class="primary compact option-add-group" type="button">+ Добавить характеристику</button>
+          <form id="option-group-form" class="editor option-inline-form" hidden>
+            <h3>Новая характеристика</h3>
+            <div class="form-grid">
+              <label>Название<input id="option-group-name" required maxlength="80" placeholder="Например, Начинка"></label>
+              <label>Тип выбора<select id="option-group-type"><option value="single">Один вариант</option><option value="multiple">Несколько вариантов</option><option value="text">Свободный текст</option><option value="number">Число</option></select></label>
+              <label class="wide">Подсказка для покупателя<textarea id="option-group-description" rows="2" maxlength="250" placeholder="Например, выберите любимый вкус"></textarea></label>
+              <label class="check"><input id="option-group-required" type="checkbox"> Обязательная характеристика</label>
+            </div>
+            <div class="actions"><button class="primary compact" type="submit">Сохранить характеристику</button><button id="cancel-option-group" class="secondary" type="button">Отмена</button></div>
+            <p id="option-group-message" class="message" role="status"></p>
+          </form>
+        </div>
       </section>
       <section id="slides-panel" class="panel" hidden>
         <div class="section-head"><div><span class="eyebrow">АКТУАЛЬНОЕ ОФОРМЛЕНИЕ</span><h2>Праздничный слайдер</h2></div><button id="new-slide" class="primary compact" type="button">+ Добавить слайд</button></div>
@@ -139,6 +139,6 @@
       });
     });
   </script>
-  <script type="module" src="admin.js?v=14"></script>
+  <script type="module" src="admin.js?v=15"></script>
 </body>
 </html>
