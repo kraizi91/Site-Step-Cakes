@@ -496,7 +496,7 @@
   min-width:40px; min-height:40px; padding:7px 10px; border:1px solid #e8dcd4;
   border-radius:8px; background:#fffaf7; color:#765b4e; font-size:19px; font-weight:700;
 }
-#option-group-list .option-group-drag-handle { cursor:grab; touch-action:none; font-size:23px; }
+#option-group-list .option-group-drag-handle { cursor:grab; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; font-size:23px; }
 #option-group-list .option-group-drag-handle:active { cursor:grabbing; }
 #option-group-list .option-group-move:disabled { opacity:.3; cursor:not-allowed; }
 #option-group-list .option-group-card.is-dragging { opacity:.55; border:2px dashed #b78c76; background:#fff8f2; }
