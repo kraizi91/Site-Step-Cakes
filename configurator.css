@@ -186,3 +186,8 @@ body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden
 .flavor-quantity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f0e8e2;color:#55463e;font-size:13px;font-weight:600}
 .flavor-quantity-row input{width:88px;min-height:42px;padding:8px;border:1px solid #e5d9d2;border-radius:7px;text-align:center;font:700 14px Manrope,Arial,sans-serif}
 .flavor-custom-total{max-width:260px}.flavor-total{color:#9a6871;font-size:13px;font-weight:800}
+
+/* Flavor quantity minimum and per-flavor surcharge */
+.flavor-quantity-copy{display:grid;gap:3px;min-width:0}
+.flavor-surcharge{color:#9a6871;font-size:11px;font-weight:700}
+.flavor-minimum-note{margin:0;color:#78665d;font-size:12px;line-height:1.45}
