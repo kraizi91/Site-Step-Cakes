@@ -125,8 +125,20 @@ function validateOptions(){
   return true;
 }
 async function initialize(){
-  try{await loadProduct();await loadOptions();renderOptions();}
-  catch(error){console.error('Step Cakes configurator:',error);$('dynamic-options').textContent='Не удалось загрузить изделие или параметры. Вернитесь в каталог и попробуйте ещё раз.';$('send-order').disabled=true;$('form-status').textContent='Не удалось загрузить данные заказа. Отправка заявки временно недоступна.';}
+  let loadingStep='загрузка товара';
+  try{
+    await loadProduct();
+    loadingStep='загрузка характеристик категории';
+    await loadOptions();
+    loadingStep='отображение характеристик';
+    renderOptions();
+  }catch(error){
+    console.error('Step Cakes configurator:',loadingStep,error);
+    const detail=error?.message||String(error);
+    $('dynamic-options').textContent='Ошибка: '+loadingStep+'. '+detail;
+    $('send-order').disabled=true;
+    $('form-status').textContent='Не удалось загрузить данные заказа. Отправка заявки временно недоступна. Сообщите нам текст ошибки.';
+  }
   updateSummary();
 }
 initialize();
