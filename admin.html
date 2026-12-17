@@ -8,7 +8,7 @@
   <title>Админ-панель — Step Cakes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=17">
+  <link rel="stylesheet" href="admin.css?v=18">
 </head>
 <body>
   <main class="shell">
@@ -81,7 +81,7 @@
             <h3>Новая характеристика</h3>
             <div class="form-grid">
               <label>Название<input id="option-group-name" required maxlength="80" placeholder="Например, Начинка"></label>
-              <label>Тип выбора<select id="option-group-type"><option value="single">Один вариант</option><option value="multiple">Несколько вариантов</option><option value="text">Свободный текст</option><option value="number">Число</option></select></label>
+              <label>Тип выбора<select id="option-group-type"><option value="single">Один вариант</option><option value="multiple">Несколько вариантов</option><option value="text">Свободный текст</option><option value="number">Число</option><option value="flavor_quantity">Количество каждого вкуса</option></select></label>
               <label class="wide">Подсказка для покупателя<textarea id="option-group-description" rows="2" maxlength="250" placeholder="Например, выберите любимый вкус"></textarea></label>
               <label class="check"><input id="option-group-required" type="checkbox"> Обязательная характеристика</label>
             </div>
@@ -141,6 +141,6 @@
       });
     });
   </script>
-  <script type="module" src="admin.js?v=22"></script>
+  <script type="module" src="admin.js?v=23"></script>
 </body>
 </html>
