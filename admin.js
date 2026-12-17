@@ -198,7 +198,7 @@ async function deleteProductPhoto(photo) {
   await loadProductImages($('product-id').value);
 }
 function resetProductForm() { clearNewProductImagePreviews(); $('product-form').reset(); $('product-type').replaceChildren(new Option('Без отдельного вида','')); $('product-id').value = ''; $('product-active').checked = true; $('product-image-list').replaceChildren(); $('new-product-image-preview').textContent = 'Новые фотографии появятся здесь до сохранения.'; $('product-form').hidden = true; message('product-message',''); }
-$('new-product').addEventListener('click', () => { resetProductForm(); $('product-form').hidden = false; $('product-form-title').textContent = 'Новый товар'; $('product-form').scrollIntoView({behavior:'smooth',block:'center'}); });
+$('new-product').addEventListener('click', async () => { resetProductForm(); $('product-form').hidden = false; $('product-form-title').textContent = 'Новый товар'; await loadProductTypeChoices($('product-category').value,''); $('product-form').scrollIntoView({behavior:'smooth',block:'center'}); });
 $('cancel-product').addEventListener('click', resetProductForm);
 $('product-form').addEventListener('submit', async event => {
   event.preventDefault();
@@ -394,6 +394,7 @@ async function openOptionCategory(category){
   $('option-group-form').hidden = true;
   message('option-group-message','');
   selectedOptionProductTypeId = null;
+  $('category-group-wrap').append($('option-group-list'),$('new-option-group'),$('option-group-form'));
   const isDesserts = category.slug === 'desserts';
   $('product-type-list-wrap').hidden = !isDesserts;
   $('product-type-group-wrap').hidden = true;
@@ -446,9 +447,7 @@ async function openProductType(type){
   $('category-group-wrap').hidden=false;
   $('new-option-group').hidden=false;
   await loadOptionGroups(selectedOptionCategoryId);
-  $('product-type-group-wrap').append($('option-group-list'));
-  $('product-type-group-wrap').append($('new-option-group'));
-  $('product-type-group-wrap').append($('option-group-form'));
+  $('product-type-group-wrap').append($('option-group-list'),$('new-option-group'),$('option-group-form'));
 }
 $('new-product-type').addEventListener('click',async()=>{
   const v=await openOptionDialog({title:'Новый вид изделия',nameLabel:'Название вида',submitLabel:'Добавить'});
@@ -601,7 +600,7 @@ function renderOptionGroups(){
     const head=document.createElement('div');head.className='option-group-card-head';
     const copy=document.createElement('div');copy.className='item-copy';
     const title=document.createElement('b');title.textContent=group.name;
-    const typeNames={single:'Один вариант',multiple:'Можно выбрать несколько',text:'Свободный текст',number:'Число'};
+    const typeNames={single:'Один вариант',multiple:'Можно выбрать несколько',text:'Свободный текст',number:'Число',flavor_quantity:'Количество каждого вкуса'};
     const meta=document.createElement('small');meta.textContent=typeNames[group.input_type]+' · '+(group.required?'Обязательно':'Необязательно')+(group.active?'':' · Скрыта');
     copy.append(title,meta);
     const actions=document.createElement('div');actions.className='option-group-actions';
