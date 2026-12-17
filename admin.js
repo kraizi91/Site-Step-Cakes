@@ -622,7 +622,7 @@ function renderOptionGroups(){
       if(error)message('option-group-message','Не удалось удалить характеристику: '+error.message);else await loadOptionGroups(selectedOptionCategoryId);
     });
     actions.append(drag,up,down,edit,toggle,del);head.append(copy,actions);card.append(head);
-    if(['single','multiple'].includes(group.input_type)){
+    if(['single','multiple','flavor_quantity'].includes(group.input_type)){
       const values=document.createElement('div');values.className='option-value-list';
       (group.option_values||[]).sort((a,b)=>a.sort_order-b.sort_order).forEach(value=>{
         const line=document.createElement('div');line.className='option-value-row';
