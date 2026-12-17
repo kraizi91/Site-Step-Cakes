@@ -81,11 +81,14 @@ function renderOptions(){
       const custom=document.createElement('option');custom.value='custom';custom.textContent='Произвольное количество';packSelect.append(custom);
       productTypePackSizes.forEach(pack=>{const opt=document.createElement('option');opt.value=String(pack.quantity);opt.textContent=pack.label||('Набор '+pack.quantity+' шт.');packSelect.append(opt);});
       const customTotal=document.createElement('input');customTotal.type='number';customTotal.min='1';customTotal.step='1';customTotal.placeholder='Сколько всего штук?';customTotal.className='flavor-custom-total';
+      const minimumNote=document.createElement('p');minimumNote.className='flavor-minimum-note';minimumNote.textContent='Минимум 4 штуки каждого выбранного вкуса. Можно выбрать несколько вкусов.';
       const total=document.createElement('div');total.className='flavor-total';total.textContent='Выбрано: 0 шт.';
       const quantityInputs=[];
       group.option_values.forEach(value=>{
         const row=document.createElement('label');row.className='flavor-quantity-row';
-        const name=document.createElement('span');name.textContent=value.name;
+        const copy=document.createElement('span');copy.className='flavor-quantity-copy';
+        const name=document.createElement('span');name.textContent=value.name;copy.append(name);
+        if(Number(value.price_delta)>0){const surcharge=document.createElement('small');surcharge.className='flavor-surcharge';surcharge.textContent='Надбавка: +'+money(value.price_delta)+' / шт.';copy.append(surcharge);}
         const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.value='0';input.inputMode='numeric';input.setAttribute('aria-label','Количество: '+value.name);
         input.addEventListener('input',()=>{
           const quantities={};quantityInputs.forEach(item=>{quantities[item.id]=Math.max(0,Number(item.input.value)||0);});
@@ -95,7 +98,7 @@ function renderOptions(){
           updateSummary();
         });
         quantityInputs.push({id:value.id,input,name:value.name});
-        row.append(name,input);packWrap.append(row);
+        row.append(copy,input);packWrap.append(row);
       });
       const updateFlavorState=()=>{
         const quantities={};quantityInputs.forEach(item=>{quantities[item.id]=Math.max(0,Number(item.input.value)||0);});
@@ -106,7 +109,7 @@ function renderOptions(){
         updateSummary();
       };
       packSelect.addEventListener('change',updateFlavorState);customTotal.addEventListener('input',updateFlavorState);
-      packLabel.append(packSelect);packWrap.prepend(packLabel);packWrap.append(customTotal,total);choices.append(packWrap);
+      packLabel.append(packSelect);packWrap.prepend(packLabel);packWrap.append(minimumNote,customTotal,total);choices.append(packWrap);
       optionState[group.id]={quantities:{},pack:'custom',customTotal:0};
     }else if(group.input_type==='text'||group.input_type==='number'){
       const input=group.input_type==='number'?document.createElement('input'):document.createElement('textarea');
@@ -155,9 +158,10 @@ function selectedOptions(){
     if(group.input_type==='flavor_quantity'){
       const entries=Object.entries(selected?.quantities||{}).filter(([,qty])=>Number(qty)>0);
       if(entries.length){
-        const parts=entries.map(([id,qty])=>{const value=group.option_values.find(x=>x.id===id);return value?value.name+' — '+qty+' шт.':null;}).filter(Boolean);
+        let flavorSurcharge=0;
+        const parts=entries.map(([id,qty])=>{const value=group.option_values.find(x=>x.id===id);if(!value)return null;const extra=Number(value.price_delta)||0;flavorSurcharge+=Number(qty)*extra;return value.name+' — '+qty+' шт.'+(extra>0?' (+'+money(extra)+'/шт.)':'');}).filter(Boolean);
         const sum=entries.reduce((n,[,qty])=>n+Number(qty),0);
-        result.push({group:group.name,value:parts.join(', ')+' (всего '+sum+' шт.)',price_delta:0});
+        result.push({group:group.name,value:parts.join(', ')+' (всего '+sum+' шт.)',price_delta:flavorSurcharge});
       }
       return;
     }
@@ -187,7 +191,9 @@ function validateOptions(){
     if(group.input_type==='flavor_quantity'){
       const quantities=Object.values(value?.quantities||{}).map(Number);
       const sum=quantities.reduce((a,b)=>a+(Number.isFinite(b)?b:0),0);
-      valid=sum>0&&(value.pack==='custom'?Number(value.customTotal)>0&&sum===Number(value.customTotal):sum===Number(value.pack));
+      const hasTooSmallFlavor=quantities.some(qty=>qty>0&&qty<4);
+      valid=sum>0&&!hasTooSmallFlavor&&(value.pack==='custom'?Number(value.customTotal)>0&&sum===Number(value.customTotal):sum===Number(value.pack));
+      if(sum>0&&hasTooSmallFlavor){alert('Минимальное количество каждого выбранного вкуса — 4 штуки.');return false;}
     }else valid=Array.isArray(value)?value.length>0:String(value||'').trim().length>0;
     if(!valid){const field=$('option-'+group.id);if(field){field.focus();field.reportValidity();}else alert('Выберите обязательный параметр: '+group.name);return false;}
   }
