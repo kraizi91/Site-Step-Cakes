@@ -62,9 +62,16 @@ function renderOptions(){
     const choices=document.createElement('div');choices.className=group.input_type==='single'?'choice-grid':'dynamic-option-list';
     if(group.input_type==='text'||group.input_type==='number'){
       const input=group.input_type==='number'?document.createElement('input'):document.createElement('textarea');
-      input.id='option-'+group.id;input.type=group.input_type==='number'?'number':'text';
-      if(group.input_type==='text'){input.rows=3;input.placeholder='Введите пожелания';}
-      else {input.min='0';input.step='1';input.placeholder='Укажите количество';}
+      input.id='option-'+group.id;
+      if(group.input_type==='text'){
+        input.rows=3;
+        input.placeholder='Введите пожелания';
+      }else{
+        input.type='number';
+        input.min='0';
+        input.step='1';
+        input.placeholder='Укажите количество';
+      }
       input.required=group.required;input.addEventListener('input',()=>{optionState[group.id]=input.value;updateSummary();});
       choices.append(input);optionState[group.id]='';
     }else{
