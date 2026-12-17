@@ -134,11 +134,21 @@ async function loadProducts() {
     actions.append(edit, toggle, del); row.append(copy, actions); $('product-list').append(row);
   });
 }
+async function loadProductTypeChoices(categoryId, selectedId=''){
+  const select=$('product-type');if(!select)return;
+  select.replaceChildren(new Option('Без отдельного вида',''));
+  if(!categoryId)return;
+  const {data,error}=await supabase.from('product_types').select('id,name').eq('category_id',categoryId).eq('active',true).order('sort_order').order('name');
+  if(error){message('product-message','Не удалось загрузить виды изделий: '+error.message);return;}
+  (data||[]).forEach(type=>select.add(new Option(type.name,type.id)));
+  select.value=selectedId||'';
+}
 async function editProduct(product) {
   $('product-form').hidden = false; $('product-form-title').textContent = 'Редактировать товар';
   $('product-id').value = product.id; $('product-name').value = product.name; $('product-price').value = product.price;
   await loadCategories();
   $('product-category').value = product.category_id || '';
+  await loadProductTypeChoices(product.category_id, product.product_type_id);
   $('product-order').value = product.sort_order || 0;
   $('product-description').value = product.description || ''; $('product-active').checked = product.active; $('product-images').value = '';
   $('product-form').scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -187,14 +197,14 @@ async function deleteProductPhoto(photo) {
   }
   await loadProductImages($('product-id').value);
 }
-function resetProductForm() { clearNewProductImagePreviews(); $('product-form').reset(); $('product-id').value = ''; $('product-active').checked = true; $('product-image-list').replaceChildren(); $('new-product-image-preview').textContent = 'Новые фотографии появятся здесь до сохранения.'; $('product-form').hidden = true; message('product-message',''); }
+function resetProductForm() { clearNewProductImagePreviews(); $('product-form').reset(); $('product-type').replaceChildren(new Option('Без отдельного вида','')); $('product-id').value = ''; $('product-active').checked = true; $('product-image-list').replaceChildren(); $('new-product-image-preview').textContent = 'Новые фотографии появятся здесь до сохранения.'; $('product-form').hidden = true; message('product-message',''); }
 $('new-product').addEventListener('click', () => { resetProductForm(); $('product-form').hidden = false; $('product-form-title').textContent = 'Новый товар'; $('product-form').scrollIntoView({behavior:'smooth',block:'center'}); });
 $('cancel-product').addEventListener('click', resetProductForm);
 $('product-form').addEventListener('submit', async event => {
   event.preventDefault();
   const id = $('product-id').value;
   const selectedCategory = $('product-category').selectedOptions[0];
-  const item = { name:$('product-name').value.trim(), price:Number($('product-price').value), category_id:$('product-category').value, category:selectedCategory?.dataset.slug || 'other', sort_order:Number($('product-order').value)||0, description:$('product-description').value.trim(), active:$('product-active').checked };
+  const item = { name:$('product-name').value.trim(), price:Number($('product-price').value), category_id:$('product-category').value, product_type_id:$('product-type').value || null, category:selectedCategory?.dataset.slug || 'other', sort_order:Number($('product-order').value)||0, description:$('product-description').value.trim(), active:$('product-active').checked };
   let productId = id;
   if (id) {
     const { error } = await supabase.from('products').update(item).eq('id',id);
@@ -333,6 +343,7 @@ async function loadCategories() {
   cachedCategories=data||[];
   const select=$('product-category');
   if(select){const current=select.value;select.replaceChildren(...cachedCategories.filter(c=>c.active).map(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;o.dataset.slug=c.slug;return o;}));if(current)select.value=current;}
+  if(select && !select.dataset.typeListener){select.addEventListener('change',()=>loadProductTypeChoices(select.value,''));select.dataset.typeListener='1';}
   renderCategoryList();
   renderOptionCategoryList();
 }
@@ -367,10 +378,13 @@ $('category-form').addEventListener('submit',async event=>{
   $('category-form').reset();$('category-order').value='10';message('category-message','Категория добавлена.');await loadCategories();
 });
 let selectedOptionCategoryId = null;
+let selectedOptionProductTypeId = null;
+let cachedProductTypes = [];
 function showOptionCategoryList(){
   $('option-category-view').hidden = false;
   $('option-category-editor').hidden = true;
   selectedOptionCategoryId = null;
+  selectedOptionProductTypeId = null;
 }
 async function openOptionCategory(category){
   selectedOptionCategoryId = category.id;
@@ -379,7 +393,14 @@ async function openOptionCategory(category){
   $('option-category-editor').hidden = false;
   $('option-group-form').hidden = true;
   message('option-group-message','');
-  await loadOptionGroups(category.id);
+  selectedOptionProductTypeId = null;
+  const isDesserts = category.slug === 'desserts';
+  $('product-type-list-wrap').hidden = !isDesserts;
+  $('product-type-group-wrap').hidden = true;
+  $('category-group-wrap').hidden = isDesserts;
+  $('new-option-group').hidden = isDesserts;
+  if (isDesserts) await loadProductTypes(category.id);
+  else await loadOptionGroups(category.id);
   $('option-category-editor').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function renderOptionCategoryList(){
@@ -396,10 +417,62 @@ function renderOptionCategoryList(){
     actions.append(edit);row.append(copy,actions);list.append(row);
   });
 }
+async function loadProductTypes(categoryId){
+  const {data,error}=await supabase.from('product_types').select('*').eq('category_id',categoryId).order('sort_order').order('name');
+  if(error){message('option-group-message','Не удалось загрузить виды изделий: '+error.message);return;}
+  cachedProductTypes=data||[];
+  renderProductTypes();
+}
+function renderProductTypes(){
+  const list=$('product-type-list');list.replaceChildren();
+  if(!cachedProductTypes.length){const empty=document.createElement('p');empty.className='empty-options';empty.textContent='В этой категории пока нет видов. Добавьте первый.';list.append(empty);return;}
+  cachedProductTypes.forEach(type=>{
+    const row=document.createElement('article');row.className='item';
+    const copy=document.createElement('div');copy.className='item-copy';
+    const title=document.createElement('b');title.textContent=type.name;
+    const meta=document.createElement('small');meta.textContent=type.active?'Отдельные характеристики и настройки':'Скрыт';copy.append(title,meta);
+    const actions=document.createElement('div');actions.className='item-actions';
+    const open=document.createElement('button');open.className='primary compact';open.textContent='Характеристики';open.onclick=()=>openProductType(type);
+    const rename=document.createElement('button');rename.textContent='Переименовать';rename.onclick=async()=>{const v=await openOptionDialog({title:'Изменить вид изделия',nameLabel:'Название',nameValue:type.name,submitLabel:'Сохранить'});if(!v)return;const {error}=await supabase.from('product_types').update({name:v.name}).eq('id',type.id);if(error)message('option-group-message',error.message);else await loadProductTypes(selectedOptionCategoryId);};
+    const toggle=document.createElement('button');toggle.textContent=type.active?'Скрыть':'Показать';toggle.onclick=async()=>{const {error}=await supabase.from('product_types').update({active:!type.active}).eq('id',type.id);if(error)message('option-group-message',error.message);else await loadProductTypes(selectedOptionCategoryId);};
+    actions.append(open,rename,toggle);row.append(copy,actions);list.append(row);
+  });
+}
+async function openProductType(type){
+  selectedOptionProductTypeId=type.id;
+  $('product-type-title').textContent=type.name;
+  $('product-type-list-wrap').hidden=true;
+  $('product-type-group-wrap').hidden=false;
+  $('category-group-wrap').hidden=false;
+  $('new-option-group').hidden=false;
+  await loadOptionGroups(selectedOptionCategoryId);
+  $('product-type-group-wrap').append($('option-group-list'));
+  $('product-type-group-wrap').append($('new-option-group'));
+  $('product-type-group-wrap').append($('option-group-form'));
+}
+$('new-product-type').addEventListener('click',async()=>{
+  const v=await openOptionDialog({title:'Новый вид изделия',nameLabel:'Название вида',submitLabel:'Добавить'});
+  if(!v)return;
+  const slug=makeSlug(v.name);
+  const {error}=await supabase.from('product_types').insert({category_id:selectedOptionCategoryId,name:v.name,slug,sort_order:cachedProductTypes.length+1});
+  if(error){message('option-group-message','Не удалось добавить вид: '+error.message);return;}
+  await loadProductTypes(selectedOptionCategoryId);
+});
+$('option-back-types').addEventListener('click',()=>{
+  selectedOptionProductTypeId=null;
+  $('product-type-group-wrap').hidden=true;
+  $('product-type-list-wrap').hidden=false;
+  $('category-group-wrap').hidden=true;
+  $('new-option-group').hidden=true;
+  $('option-group-form').hidden=true;
+});
 async function loadOptionGroups(categoryId){
   if(!categoryId){cachedOptionGroups=[];return;}
-  const {data:links,error:linkError}=await supabase.from('category_option_groups')
-    .select('group_id,sort_order,required_override').eq('category_id',categoryId).order('sort_order');
+  const relation = selectedOptionProductTypeId ? 'product_type_option_groups' : 'category_option_groups';
+  const foreignKey = selectedOptionProductTypeId ? 'product_type_id' : 'category_id';
+  const ownerId = selectedOptionProductTypeId || categoryId;
+  const {data:links,error:linkError}=await supabase.from(relation)
+    .select('group_id,sort_order,required_override').eq(foreignKey,ownerId).order('sort_order');
   if(linkError){message('option-group-message','Не удалось загрузить характеристики: '+linkError.message);return;}
   const ids=(links||[]).map(x=>x.group_id);
   if(!ids.length){cachedOptionGroups=[];renderOptionGroups();return;}
@@ -418,8 +491,8 @@ async function saveOptionGroupOrder(groupIds){
   if(!selectedOptionCategoryId)return false;
   message('option-group-message','Сохраняем порядок…');
   const updates=await Promise.all(groupIds.map((groupId,index)=>
-    supabase.from('category_option_groups').update({sort_order:index+1})
-      .eq('category_id',selectedOptionCategoryId).eq('group_id',groupId)
+    supabase.from(selectedOptionProductTypeId ? 'product_type_option_groups' : 'category_option_groups').update({sort_order:index+1})
+      .eq(selectedOptionProductTypeId ? 'product_type_id' : 'category_id',selectedOptionProductTypeId || selectedOptionCategoryId).eq('group_id',groupId)
   ));
   const failed=updates.find(result=>result.error);
   if(failed){
@@ -598,7 +671,9 @@ $('option-group-form').addEventListener('submit',async event=>{
   const item={name:$('option-group-name').value.trim(),description:$('option-group-description').value.trim(),input_type:$('option-group-type').value,required:$('option-group-required').checked,sort_order:cachedOptionGroups.length};
   const {data,error}=await supabase.from('option_groups').insert(item).select('id').single();
   if(error){message('option-group-message','Не удалось создать характеристику: '+error.message);return;}
-  const {error:linkError}=await supabase.from('category_option_groups').insert({category_id:selectedOptionCategoryId,group_id:data.id,sort_order:cachedOptionGroups.length+1});
+  const linkTable = selectedOptionProductTypeId ? 'product_type_option_groups' : 'category_option_groups';
+  const linkData = selectedOptionProductTypeId ? {product_type_id:selectedOptionProductTypeId,group_id:data.id,sort_order:cachedOptionGroups.length+1} : {category_id:selectedOptionCategoryId,group_id:data.id,sort_order:cachedOptionGroups.length+1};
+  const {error:linkError}=await supabase.from(linkTable).insert(linkData);
   if(linkError){await supabase.from('option_groups').delete().eq('id',data.id);message('option-group-message','Не удалось привязать характеристику к категории: '+linkError.message);return;}
   $('option-group-form').reset();$('option-group-form').hidden=true;
   message('option-group-message','Характеристика добавлена. Теперь добавьте её варианты.');
