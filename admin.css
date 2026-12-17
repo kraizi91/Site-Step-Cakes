@@ -506,3 +506,10 @@
   #option-group-list .option-group-actions button { min-height:44px; }
   #option-group-list .option-group-actions button:nth-last-child(-n+3) { min-width:0; }
 }
+
+/* Product type hierarchy in the characteristics editor */
+#product-type-list-wrap .section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:18px 0}
+#product-type-list .item{padding:17px 19px;border:1px solid #eadfd8;border-radius:10px;background:#fff}
+#product-type-group-wrap{margin-top:16px}
+#product-type-group-wrap .option-editor-head{padding:15px;background:#faf5f1;border-radius:10px}
+@media(max-width:600px){#product-type-list-wrap .section-head{align-items:stretch;flex-direction:column}#product-type-list-wrap .section-head button{width:100%;min-height:46px}#product-type-list .item{display:grid;grid-template-columns:1fr;gap:12px}#product-type-list .item-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}#product-type-list .item-actions button{min-height:44px}}
