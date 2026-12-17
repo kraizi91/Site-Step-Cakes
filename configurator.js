@@ -43,8 +43,8 @@ async function loadOptions(){
   if(groupError)throw groupError;
   optionGroups=(groups||[]).map(group=>{
     const link=links.find(x=>x.group_id===group.id);
-    return {...group,required:link?.required_override??group.required,option_values:(group.option_values||[]).filter(v=>v.active).sort((a,b)=>a.sort_order-b.sort_order)};
-  }).sort((a,b)=>a.sort_order-b.sort_order);
+    return {...group,categorySortOrder:link?.sort_order??0,required:link?.required_override??group.required,option_values:(group.option_values||[]).filter(v=>v.active).sort((a,b)=>a.sort_order-b.sort_order)};
+  }).sort((a,b)=>a.categorySortOrder-b.categorySortOrder);
 }
 function renderOptions(){
   const root=$('dynamic-options');root.replaceChildren();
