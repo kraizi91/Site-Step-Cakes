@@ -487,3 +487,22 @@
 .admin-dialog-actions button.primary{background:#60483f;color:#fff}
 .admin-dialog-actions button.secondary{background:#fff;border:1px solid #e8ddd6;color:#60483f}
 @media(max-width:520px){.admin-dialog-backdrop{align-items:center;padding:16px}.admin-dialog{width:100%;border-radius:22px;padding:25px 20px max(22px,env(safe-area-inset-bottom));gap:17px}.admin-dialog h3{font-size:25px}.admin-dialog-actions{grid-template-columns:1fr 1fr}.admin-dialog-actions button{min-height:52px}}
+
+
+/* Reordering characteristics: touch-friendly drag handle and compact arrows */
+#option-group-list .option-group-actions { display:flex; align-items:center; justify-content:flex-end; flex-wrap:wrap; gap:7px; }
+#option-group-list .option-group-drag-handle,
+#option-group-list .option-group-move {
+  min-width:40px; min-height:40px; padding:7px 10px; border:1px solid #e8dcd4;
+  border-radius:8px; background:#fffaf7; color:#765b4e; font-size:19px; font-weight:700;
+}
+#option-group-list .option-group-drag-handle { cursor:grab; touch-action:none; font-size:23px; }
+#option-group-list .option-group-drag-handle:active { cursor:grabbing; }
+#option-group-list .option-group-move:disabled { opacity:.3; cursor:not-allowed; }
+#option-group-list .option-group-card.is-dragging { opacity:.55; border:2px dashed #b78c76; background:#fff8f2; }
+#option-group-list .option-group-card { transition:opacity .15s, border-color .15s; }
+@media (max-width:600px) {
+  #option-group-list .option-group-actions { display:grid; grid-template-columns:repeat(3,minmax(40px,auto)); justify-content:stretch; }
+  #option-group-list .option-group-actions button { min-height:44px; }
+  #option-group-list .option-group-actions button:nth-last-child(-n+3) { min-width:0; }
+}
