@@ -178,3 +178,11 @@ body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden
   .dynamic-option small { font-size: 10px; }
 }
 
+
+/* Mochi flavour quantity selector */
+.flavor-pack-wrap{display:grid;gap:12px;padding:16px;border:1px solid #eee2da;border-radius:10px;background:#fffdfa}
+.flavor-pack-label{display:grid;gap:7px;color:#705b51;font-size:12px;font-weight:700}
+.flavor-pack-label select,.flavor-custom-total{width:100%;min-height:45px;padding:10px 12px;border:1px solid #e6d9d1;border-radius:7px;background:#fff;color:#40332d;font:600 13px Manrope,Arial,sans-serif}
+.flavor-quantity-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #f0e8e2;color:#55463e;font-size:13px;font-weight:600}
+.flavor-quantity-row input{width:88px;min-height:42px;padding:8px;border:1px solid #e5d9d2;border-radius:7px;text-align:center;font:700 14px Manrope,Arial,sans-serif}
+.flavor-custom-total{max-width:260px}.flavor-total{color:#9a6871;font-size:13px;font-weight:800}
