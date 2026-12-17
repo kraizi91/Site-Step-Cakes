@@ -405,13 +405,65 @@ async function loadOptionGroups(categoryId){
   if(!ids.length){cachedOptionGroups=[];renderOptionGroups();return;}
   const {data:groups,error}=await supabase.from('option_groups')
     .select('id,name,description,input_type,required,active,sort_order,option_values(id,name,description,price_delta,active,sort_order)')
-    .in('id',ids).order('sort_order').order('created_at');
+    .in('id',ids);
   if(error){message('option-group-message','Не удалось загрузить характеристики: '+error.message);return;}
+  const linkOrder=new Map(links.map(link=>[link.group_id,link]));
   cachedOptionGroups=(groups||[]).map(group=>{
-    const link=links.find(x=>x.group_id===group.id);
-    return {...group,required:link?.required_override??group.required};
-  });
+    const link=linkOrder.get(group.id);
+    return {...group,categorySortOrder:link?.sort_order??0,required:link?.required_override??group.required};
+  }).sort((a,b)=>a.categorySortOrder-b.categorySortOrder);
   renderOptionGroups();
+}
+async function saveOptionGroupOrder(groupIds){
+  if(!selectedOptionCategoryId)return;
+  message('option-group-message','Сохраняем порядок…');
+  for(let i=0;i<groupIds.length;i++){
+    const {error}=await supabase.from('category_option_groups')
+      .update({sort_order:i+1}).eq('category_id',selectedOptionCategoryId).eq('group_id',groupIds[i]);
+    if(error){message('option-group-message','Не удалось сохранить порядок: '+error.message);await loadOptionGroups(selectedOptionCategoryId);return false;}
+  }
+  await loadOptionGroups(selectedOptionCategoryId);
+  message('option-group-message','Порядок характеристик сохранён.');
+  return true;
+}
+async function moveOptionGroup(groupId,direction){
+  const index=cachedOptionGroups.findIndex(group=>group.id===groupId);
+  const target=index+direction;
+  if(index<0||target<0||target>=cachedOptionGroups.length)return;
+  const reordered=[...cachedOptionGroups];
+  [reordered[index],reordered[target]]=[reordered[target],reordered[index]];
+  await saveOptionGroupOrder(reordered.map(group=>group.id));
+}
+function enableOptionGroupDragging(list){
+  let holdTimer=null,dragCard=null,dragStarted=false;
+  const clear=()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;};
+  list.querySelectorAll('.option-group-drag-handle').forEach(handle=>{
+    handle.addEventListener('pointerdown',event=>{
+      if(event.button!==undefined&&event.button!==0)return;
+      clear();dragCard=handle.closest('.option-group-card');dragStarted=false;
+      const startX=event.clientX,startY=event.clientY;
+      holdTimer=setTimeout(()=>{dragStarted=true;dragCard?.classList.add('is-dragging');},260);
+      const move=moveEvent=>{
+        if(!dragCard)return;
+        if(!dragStarted&&Math.hypot(moveEvent.clientX-startX,moveEvent.clientY-startY)>12){clear();return;}
+        if(!dragStarted)return;
+        moveEvent.preventDefault();
+        const under=document.elementFromPoint(moveEvent.clientX,moveEvent.clientY)?.closest('.option-group-card');
+        if(under&&under!==dragCard&&under.parentElement===list){
+          const rect=under.getBoundingClientRect();
+          list.insertBefore(dragCard,moveEvent.clientY<rect.top+rect.height/2?under:under.nextSibling);
+        }
+      };
+      const end=async()=>{
+        clear();document.removeEventListener('pointermove',move,{passive:false});document.removeEventListener('pointerup',end);
+        if(dragCard)dragCard.classList.remove('is-dragging');
+        const shouldSave=dragStarted;dragStarted=false;dragCard=null;
+        if(shouldSave){const ids=[...list.querySelectorAll('.option-group-card')].map(card=>card.dataset.groupId);await saveOptionGroupOrder(ids);}
+      };
+      document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',end,{once:true});
+    });
+    handle.addEventListener('pointercancel',clear);
+  });
 }
 function openOptionDialog({title, nameLabel='Название', nameValue='', descriptionLabel='', descriptionValue='', priceValue=null, submitLabel='Сохранить'}) {
   return new Promise(resolve => {
@@ -443,7 +495,7 @@ function renderOptionGroups(){
     list.append(empty);return;
   }
   cachedOptionGroups.forEach(group=>{
-    const card=document.createElement('article');card.className='option-group-card';
+    const card=document.createElement('article');card.className='option-group-card';card.dataset.groupId=group.id;
     const head=document.createElement('div');head.className='option-group-card-head';
     const copy=document.createElement('div');copy.className='item-copy';
     const title=document.createElement('b');title.textContent=group.name;
@@ -451,6 +503,9 @@ function renderOptionGroups(){
     const meta=document.createElement('small');meta.textContent=typeNames[group.input_type]+' · '+(group.required?'Обязательно':'Необязательно')+(group.active?'':' · Скрыта');
     copy.append(title,meta);
     const actions=document.createElement('div');actions.className='option-group-actions';
+    const drag=document.createElement('button');drag.type='button';drag.className='option-group-drag-handle';drag.textContent='⠿';drag.title='Зажмите и перетащите для изменения порядка';drag.setAttribute('aria-label','Перетащить характеристику');
+    const up=document.createElement('button');up.type='button';up.className='option-group-move';up.textContent='↑';up.title='Переместить выше';up.disabled=cachedOptionGroups.indexOf(group)===0;up.addEventListener('click',()=>moveOptionGroup(group.id,-1));
+    const down=document.createElement('button');down.type='button';down.className='option-group-move';down.textContent='↓';down.title='Переместить ниже';down.disabled=cachedOptionGroups.indexOf(group)===cachedOptionGroups.length-1;down.addEventListener('click',()=>moveOptionGroup(group.id,1));
     const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.addEventListener('click',async()=>{
       const values=await openOptionDialog({title:'Изменить характеристику',nameLabel:'Название характеристики',nameValue:group.name,descriptionLabel:'Подсказка для покупателя',descriptionValue:group.description||'',submitLabel:'Сохранить изменения'});if(!values)return;
       const {error}=await supabase.from('option_groups').update({name:values.name,description:values.description}).eq('id',group.id);
@@ -465,7 +520,7 @@ function renderOptionGroups(){
       const {error}=await supabase.from('option_groups').delete().eq('id',group.id);
       if(error)message('option-group-message','Не удалось удалить характеристику: '+error.message);else await loadOptionGroups(selectedOptionCategoryId);
     });
-    actions.append(edit,toggle,del);head.append(copy,actions);card.append(head);
+    actions.append(drag,up,down,edit,toggle,del);head.append(copy,actions);card.append(head);
     if(['single','multiple'].includes(group.input_type)){
       const values=document.createElement('div');values.className='option-value-list';
       (group.option_values||[]).sort((a,b)=>a.sort_order-b.sort_order).forEach(value=>{
@@ -499,6 +554,7 @@ function renderOptionGroups(){
     }
     list.append(card);
   });
+  enableOptionGroupDragging(list);
 }
 $('new-option-group').addEventListener('click',()=>{
   $('option-group-form').hidden=false;
@@ -513,7 +569,7 @@ $('option-group-form').addEventListener('submit',async event=>{
   const item={name:$('option-group-name').value.trim(),description:$('option-group-description').value.trim(),input_type:$('option-group-type').value,required:$('option-group-required').checked,sort_order:cachedOptionGroups.length};
   const {data,error}=await supabase.from('option_groups').insert(item).select('id').single();
   if(error){message('option-group-message','Не удалось создать характеристику: '+error.message);return;}
-  const {error:linkError}=await supabase.from('category_option_groups').insert({category_id:selectedOptionCategoryId,group_id:data.id,sort_order:item.sort_order});
+  const {error:linkError}=await supabase.from('category_option_groups').insert({category_id:selectedOptionCategoryId,group_id:data.id,sort_order:cachedOptionGroups.length+1});
   if(linkError){await supabase.from('option_groups').delete().eq('id',data.id);message('option-group-message','Не удалось привязать характеристику к категории: '+linkError.message);return;}
   $('option-group-form').reset();$('option-group-form').hidden=true;
   message('option-group-message','Характеристика добавлена. Теперь добавьте её варианты.');
