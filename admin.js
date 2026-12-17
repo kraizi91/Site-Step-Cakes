@@ -415,14 +415,20 @@ async function loadOptionGroups(categoryId){
   renderOptionGroups();
 }
 async function saveOptionGroupOrder(groupIds){
-  if(!selectedOptionCategoryId)return;
+  if(!selectedOptionCategoryId)return false;
   message('option-group-message','Сохраняем порядок…');
-  for(let i=0;i<groupIds.length;i++){
-    const {error}=await supabase.from('category_option_groups')
-      .update({sort_order:i+1}).eq('category_id',selectedOptionCategoryId).eq('group_id',groupIds[i]);
-    if(error){message('option-group-message','Не удалось сохранить порядок: '+error.message);await loadOptionGroups(selectedOptionCategoryId);return false;}
+  const updates=await Promise.all(groupIds.map((groupId,index)=>
+    supabase.from('category_option_groups').update({sort_order:index+1})
+      .eq('category_id',selectedOptionCategoryId).eq('group_id',groupId)
+  ));
+  const failed=updates.find(result=>result.error);
+  if(failed){
+    message('option-group-message','Не удалось сохранить порядок: '+failed.error.message);
+    await loadOptionGroups(selectedOptionCategoryId);
+    return false;
   }
-  await loadOptionGroups(selectedOptionCategoryId);
+  cachedOptionGroups=groupIds.map(id=>cachedOptionGroups.find(group=>group.id===id)).filter(Boolean);
+  renderOptionGroups();
   message('option-group-message','Порядок характеристик сохранён.');
   return true;
 }
@@ -432,37 +438,60 @@ async function moveOptionGroup(groupId,direction){
   if(index<0||target<0||target>=cachedOptionGroups.length)return;
   const reordered=[...cachedOptionGroups];
   [reordered[index],reordered[target]]=[reordered[target],reordered[index]];
+  cachedOptionGroups=reordered;
+  renderOptionGroups();
   await saveOptionGroupOrder(reordered.map(group=>group.id));
 }
 function enableOptionGroupDragging(list){
-  let holdTimer=null,dragCard=null,dragStarted=false;
-  const clear=()=>{if(holdTimer)clearTimeout(holdTimer);holdTimer=null;};
+  let holdTimer=null,dragCard=null,dragStarted=false,startX=0,startY=0;
+  const clearTimer=()=>{if(holdTimer!==null){clearTimeout(holdTimer);holdTimer=null;}};
+  const finish=async()=>{
+    clearTimer();
+    document.removeEventListener('pointermove',onMove);
+    document.removeEventListener('pointerup',finish);
+    document.removeEventListener('pointercancel',finish);
+    if(!dragCard)return;
+    dragCard.classList.remove('is-dragging');
+    dragCard.style.pointerEvents='';
+    const changed=dragStarted;
+    dragStarted=false;
+    dragCard=null;
+    if(changed){
+      const ids=[...list.querySelectorAll('.option-group-card')].map(card=>card.dataset.groupId);
+      await saveOptionGroupOrder(ids);
+    }
+  };
+  const onMove=event=>{
+    if(!dragCard)return;
+    if(!dragStarted){
+      if(Math.hypot(event.clientX-startX,event.clientY-startY)>14)clearTimer();
+      return;
+    }
+    event.preventDefault();
+    const under=document.elementFromPoint(event.clientX,event.clientY)?.closest('.option-group-card');
+    if(under&&under!==dragCard&&under.parentElement===list){
+      const rect=under.getBoundingClientRect();
+      list.insertBefore(dragCard,event.clientY<rect.top+rect.height/2?under:under.nextSibling);
+    }
+  };
   list.querySelectorAll('.option-group-drag-handle').forEach(handle=>{
     handle.addEventListener('pointerdown',event=>{
-      if(event.button!==undefined&&event.button!==0)return;
-      clear();dragCard=handle.closest('.option-group-card');dragStarted=false;
-      const startX=event.clientX,startY=event.clientY;
-      holdTimer=setTimeout(()=>{dragStarted=true;dragCard?.classList.add('is-dragging');},260);
-      const move=moveEvent=>{
+      if(event.pointerType==='mouse'&&event.button!==0)return;
+      if(dragCard)return;
+      dragCard=handle.closest('.option-group-card');
+      dragStarted=false;startX=event.clientX;startY=event.clientY;
+      clearTimer();
+      holdTimer=setTimeout(()=>{
+        holdTimer=null;
         if(!dragCard)return;
-        if(!dragStarted&&Math.hypot(moveEvent.clientX-startX,moveEvent.clientY-startY)>12){clear();return;}
-        if(!dragStarted)return;
-        moveEvent.preventDefault();
-        const under=document.elementFromPoint(moveEvent.clientX,moveEvent.clientY)?.closest('.option-group-card');
-        if(under&&under!==dragCard&&under.parentElement===list){
-          const rect=under.getBoundingClientRect();
-          list.insertBefore(dragCard,moveEvent.clientY<rect.top+rect.height/2?under:under.nextSibling);
-        }
-      };
-      const end=async()=>{
-        clear();document.removeEventListener('pointermove',move,{passive:false});document.removeEventListener('pointerup',end);
-        if(dragCard)dragCard.classList.remove('is-dragging');
-        const shouldSave=dragStarted;dragStarted=false;dragCard=null;
-        if(shouldSave){const ids=[...list.querySelectorAll('.option-group-card')].map(card=>card.dataset.groupId);await saveOptionGroupOrder(ids);}
-      };
-      document.addEventListener('pointermove',move,{passive:false});document.addEventListener('pointerup',end,{once:true});
+        dragStarted=true;
+        dragCard.classList.add('is-dragging');
+        dragCard.style.pointerEvents='none';
+      },350);
+      document.addEventListener('pointermove',onMove,{passive:false});
+      document.addEventListener('pointerup',finish);
+      document.addEventListener('pointercancel',finish);
     });
-    handle.addEventListener('pointercancel',clear);
   });
 }
 function openOptionDialog({title, nameLabel='Название', nameValue='', descriptionLabel='', descriptionValue='', priceValue=null, submitLabel='Сохранить'}) {
