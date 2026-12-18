@@ -240,18 +240,12 @@ async function initialize(){
     console.error('Step Cakes configurator:',loadingStep,error);
     const detail=error?.message||String(error);
     $('dynamic-options').textContent='Ошибка: '+loadingStep+'. '+detail;
-    $('send-order').disabled=true;
+    $('add-to-cart').disabled=true;
     $('form-status').textContent='Не удалось загрузить данные заказа. Отправка заявки временно недоступна. Сообщите нам текст ошибки.';
   }
   updateSummary();
 }
 initialize();
 
-const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-$('order-date').min=today;
-$('contact-method').addEventListener('change',()=>{
-  $('customer-contact').placeholder=$('contact-method').value==='Телефон'?'Например, +7 900 000-00-00':'Ссылка на профиль или короткое имя ВКонтакте';
-  $('customer-contact').inputMode=$('contact-method').value==='Телефон'?'tel':'text';
-});
 function readCart(){try{return JSON.parse(localStorage.getItem('stepcakes_cart')||'[]')}catch(e){return []}}
 $('add-to-cart').addEventListener('click',()=>{if(!validateOptions())return;const chosen=selectedOptions(),quantity=configuredQuantity(),details=chosen.map(x=>({group:x.group,value:x.value,price_delta:Number(x.price_delta)||0}));const rows=details.map(x=>x.group+': '+x.value);if(optionGroups.some(g=>g.input_type==='flavor_quantity')&&quantity>0){const pack=selectedPack();if(pack)rows.unshift('Набор: '+(pack.label||pack.quantity+' шт.'))}const cart=readCart();cart.push({id:'item-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:'product',product_id:product.id,name:product.name,quantity,details:rows,price:calculateOrderTotal(chosen),comment:$('design-note').value.trim(),added_at:new Date().toISOString()});localStorage.setItem('stepcakes_cart',JSON.stringify(cart));$('form-status').textContent='Добавлено в корзину! Можно вернуться в каталог и выбрать ещё изделия.';const btn=$('add-to-cart');btn.textContent='Добавлено ✓';btn.disabled=true;setTimeout(()=>{btn.textContent='Добавить в корзину';btn.disabled=false},1600)});
