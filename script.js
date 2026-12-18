@@ -293,9 +293,24 @@ async function loadPublicSeasonalSlides() {
       if (slide.image_url) {
         const img = document.createElement('img');
         img.className = 'seasonal-admin-photo';
-        img.src = slide.image_url;
+        const originalUrl = slide.image_url;
+        const optimizedUrl = originalUrl.includes('/storage/v1/object/public/')
+          ? originalUrl.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') + (originalUrl.includes('?') ? '&' : '?') + 'width=1400&quality=78&format=webp'
+          : originalUrl;
+        img.src = optimizedUrl;
+        img.dataset.originalSrc = originalUrl;
         img.alt = slide.title || 'Праздничный слайд Step Cakes';
-        img.loading = 'lazy';
+        img.loading = fragment.childElementCount === 0 ? 'eager' : 'lazy';
+        img.fetchPriority = fragment.childElementCount === 0 ? 'high' : 'low';
+        img.decoding = 'async';
+        img.addEventListener('error', () => {
+          if (img.src !== img.dataset.originalSrc) {
+            img.src = img.dataset.originalSrc;
+          } else {
+            img.classList.add('seasonal-image-error');
+            img.alt = 'Изображение временно недоступно';
+          }
+        }, { once: true });
         img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
         art.append(img);
       } else {
@@ -354,7 +369,7 @@ function runWhenIdle(task) {
     window.setTimeout(task, 900);
   }
 }
-runWhenIdle(loadPublicSeasonalSlides);
+loadPublicSeasonalSlides();
 
 
 // Динамический каталог из Supabase. При недоступности БД остаётся резервный каталог.
