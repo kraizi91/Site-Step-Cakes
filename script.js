@@ -80,7 +80,7 @@ activeFilter=f;
 grid.innerHTML=items.filter(x=>f==='all'||x[2]===f).map(x=>{
 const gallery=x[5];
 const image=gallery?gallery[0]:`assets/${x[4]}.svg`;
-const photoView=gallery?`<div class="product-gallery" data-gallery="true"><img loading="lazy" src="${image}" alt="${x[0]}"><button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button><span class="gallery-count">1 / ${gallery.length}</span><button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button></div>`:`<img loading="lazy" src="${image}" alt="${x[0]}">`;
+const photoView=gallery?`<div class="product-gallery" data-gallery="true"><img loading="lazy" decoding="async" fetchpriority="low" src="${image}" alt="${x[0]}"><button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button><span class="gallery-count">1 / ${gallery.length}</span><button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button></div>`:`<img loading="lazy" src="${image}" alt="${x[0]}">`;
 return `<article class="product" data-product="${x[0]}">${photoView}<h3>${x[0]}</h3><p>${x[3]}</p><strong>${x[1].toLocaleString('ru-RU')} ₽</strong><a class="product-order" href="configurator.html?product=${encodeURIComponent(x[0])}">Заказать ↗</a></article>`;
 }).join('');
 }
@@ -346,7 +346,15 @@ async function loadPublicSeasonalSlides() {
   }
 }
 
-loadPublicSeasonalSlides();
+// Не запускаем сетевые запросы к Supabase до первого отображения страницы.
+function runWhenIdle(task) {
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(task, { timeout: 2200 });
+  } else {
+    window.setTimeout(task, 900);
+  }
+}
+runWhenIdle(loadPublicSeasonalSlides);
 
 
 // Динамический каталог из Supabase. При недоступности БД остаётся резервный каталог.
@@ -379,4 +387,4 @@ async function loadDynamicCatalog(){
     render('all');
   }catch(error){console.error('Step Cakes: динамический каталог недоступен, используем резервные данные.',error);}
 }
-loadDynamicCatalog();
+runWhenIdle(loadDynamicCatalog);
