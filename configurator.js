@@ -199,7 +199,7 @@ function updateSummary(){
   const rows=[['Изделие',product.name],...chosen.map(x=>[x.group,x.value])];
   if(optionGroups.some(group=>group.input_type==='flavor_quantity')&&quantity>0){
     rows.splice(1,0,['Базовая стоимость',money(product.price)+' × '+quantity+' шт.']);
-    if(pack)rows.splice(2,0,['Набор',pack.label||('Набор '+pack.quantity+' шт.')+(Number(pack.price_delta)>0?' (+'+money(pack.price_delta)+')':'')]);
+    if(pack)rows.splice(2,0,['Набор',(pack.label||('Набор '+pack.quantity+' шт.'))+(Number(pack.price_delta)>0?' (+'+money(pack.price_delta)+')':'')]);
   }
   $('summary-content').replaceChildren();
   rows.forEach(([label,value])=>{
