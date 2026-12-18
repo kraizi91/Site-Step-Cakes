@@ -208,8 +208,11 @@ function validateOptions(){
     if(group.input_type==='flavor_quantity'){
       const quantities=Object.values(value?.quantities||{}).map(Number);
       const sum=quantities.reduce((a,b)=>a+(Number.isFinite(b)?b:0),0);
+      const hasInvalidQuantity=quantities.some(qty=>!Number.isInteger(qty)||qty<0);
       const hasTooSmallFlavor=quantities.some(qty=>qty>0&&qty<4);
-      valid=sum>0&&!hasTooSmallFlavor&&(value.pack==='custom'?Number(value.customTotal)>0&&sum===Number(value.customTotal):sum===Number(value.pack));
+      const customTotal=Number(value?.customTotal);
+      valid=sum>0&&!hasInvalidQuantity&&!hasTooSmallFlavor&&(value.pack==='custom'?Number.isInteger(customTotal)&&customTotal>=4&&sum===customTotal:sum===Number(value.pack));
+      if(hasInvalidQuantity){alert('Количество должно быть целым числом.');return false;}
       if(sum>0&&hasTooSmallFlavor){alert('Минимальное количество каждого выбранного вкуса — 4 штуки.');return false;}
     }else valid=Array.isArray(value)?value.length>0:String(value||'').trim().length>0;
     if(!valid){const field=$('option-'+group.id);if(field){field.focus();field.reportValidity();}else alert('Выберите обязательный параметр: '+group.name);return false;}
