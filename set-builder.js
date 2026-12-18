@@ -6,12 +6,14 @@ let products=[], selected=new Map();
 const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('order-date').min=today;
 function categoryName(p,cats){return cats.find(c=>c.id===p.category_id)?.name||p.category||''}
 async function loadCatalog(){
- const [{data:cats,error:ce},{data:rows,error:pe}]=await Promise.all([
+ const [{data:cats,error:ce},{data:rows,error:pe},{data:allowed,error:ae}]=await Promise.all([
   db.from('product_categories').select('id,name,slug').eq('active',true),
-  db.from('products').select('id,name,price,category,category_id,product_type_id,product_images(image_url,sort_order)').eq('active',true).order('sort_order').order('created_at')
+  db.from('products').select('id,name,price,category,category_id,product_type_id,product_images(image_url,sort_order)').eq('active',true).order('sort_order').order('created_at'),
+  db.from('set_builder_allowed_products').select('product_id').eq('active',true)
  ]);
- if(ce)throw ce;if(pe)throw pe;
- products=(rows||[]).filter(p=>!['Наборы','sets','Набор бенто + капкейки'].includes(categoryName(p,cats)) && !/^набор/i.test(p.name));
+ if(ce)throw ce;if(pe)throw pe;if(ae)throw ae;
+ const allowedIds=new Set((allowed||[]).map(x=>x.product_id));
+ products=(rows||[]).filter(p=>allowedIds.has(p.id) && !['Наборы','sets','Набор бенто + капкейки'].includes(categoryName(p,cats)) && !/^набор/i.test(p.name));
  if(!products.length){$('set-products').textContent='Сейчас нет доступных изделий для конструктора.';return}
  $('set-products').replaceChildren();
  for(const p of products){
