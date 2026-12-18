@@ -263,6 +263,7 @@ setupSeasonalSlider();
 async function loadPublicSeasonalSlides() {
   const track = document.querySelector('.seasonal-track');
   if (!track) return;
+  const signalSeasonalReady = () => window.dispatchEvent(new Event('stepcakes:seasonal-ready'));
 
   try {
     // Получаем слайды напрямую через REST API, не загружая Supabase JS SDK.
@@ -279,10 +280,14 @@ async function loadPublicSeasonalSlides() {
     );
     if (!response.ok) {
       console.error('Step Cakes: не удалось загрузить праздничные слайды:', response.status);
+      signalSeasonalReady();
       return;
     }
     const data = await response.json();
-    if (!Array.isArray(data) || data.length === 0) return;
+    if (!Array.isArray(data) || data.length === 0) {
+      signalSeasonalReady();
+      return;
+    }
 
     const fragment = document.createDocumentFragment();
     data.forEach((slide, slideIndex) => {
@@ -303,10 +308,14 @@ async function loadPublicSeasonalSlides() {
         img.loading = slideIndex === 0 ? 'eager' : 'lazy';
         img.fetchPriority = slideIndex === 0 ? 'high' : 'low';
         img.decoding = 'async';
+        img.addEventListener('load', () => {
+          if (slideIndex === 0) signalSeasonalReady();
+        }, { once: true });
         img.addEventListener('error', () => {
           img.classList.add('seasonal-image-error');
           img.alt = 'Изображение временно недоступно';
-        });
+          if (slideIndex === 0) signalSeasonalReady();
+        }, { once: true });
         img.src = originalUrl;
         img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
         art.append(img);
@@ -355,6 +364,7 @@ async function loadPublicSeasonalSlides() {
     if (hint) hint.textContent = 'Листайте в сторону, чтобы увидеть все новогодние слайды ✳';
   } catch (error) {
     console.error('Step Cakes: ошибка подключения праздничного слайдера:', error);
+    signalSeasonalReady();
   }
 }
 
