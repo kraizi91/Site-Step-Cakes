@@ -8,7 +8,7 @@
   <title>Админ-панель — Step Cakes</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="admin.css?v=19">
+  <link rel="stylesheet" href="admin.css?v=20">
 </head>
 <body>
   <main class="shell">
@@ -91,7 +91,13 @@
                 <p id="pack-size-message" class="message" role="status"></p>
               </form>
             </section></div>
-          <div id="category-group-wrap"><div id="option-group-list" class="item-list"></div><button id="new-option-group" class="primary compact option-add-group" type="button">+ Добавить характеристику</button>
+          <div id="category-group-wrap">
+          <section id="set-allowed-products" class="pack-manager" hidden>
+            <div class="section-head"><div><span class="eyebrow">КОНСТРУКТОР НАБОРОВ</span><h3>Что можно добавлять в набор</h3><p class="muted">Отметьте товары, которые покупатель сможет выбрать. Скрытые товары и другие готовые наборы не показываются.</p></div></div>
+            <div id="set-allowed-products-list" class="item-list"><p class="muted">Загружаем товары…</p></div>
+            <p id="set-allowed-products-message" class="message" role="status"></p>
+          </section>
+          <div id="option-group-list" class="item-list"></div><button id="new-option-group" class="primary compact option-add-group" type="button">+ Добавить характеристику</button>
           <form id="option-group-form" class="editor option-inline-form" hidden>
             <h3>Новая характеристика</h3>
             <div class="form-grid">
@@ -156,6 +162,6 @@
       });
     });
   </script>
-  <script type="module" src="admin.js?v=24"></script>
+  <script type="module" src="admin.js?v=25"></script>
 </body>
 </html>
