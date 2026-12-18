@@ -191,3 +191,24 @@ body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden
 .flavor-quantity-copy{display:grid;gap:3px;min-width:0}
 .flavor-surcharge{color:#9a6871;font-size:11px;font-weight:700}
 .flavor-minimum-note{margin:0;color:#78665d;font-size:12px;line-height:1.45}
+
+
+/* Custom multi-product set builder */
+.set-products{display:grid;gap:12px}
+.set-product-card{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;padding:13px;border:1px solid #eee3dc;border-radius:8px;background:#fff}
+.set-product-card>img{width:86px;height:86px;object-fit:cover;border-radius:5px;background:#f4e7e2}
+.set-product-info{display:grid;align-content:center;justify-items:start;gap:6px;min-width:0}
+.set-product-info h4{margin:0;font:600 14px Manrope,Arial,sans-serif}
+.set-product-info b{font-size:12px;color:#8f6870}
+.set-add{min-height:36px;padding:8px 13px;border:1px solid #b56d79;border-radius:4px;background:#fff;color:#8a4d5a;font:700 11px Manrope,Arial,sans-serif;cursor:pointer}
+.set-add.selected{background:#f8e9eb;color:#75414b}
+.set-add:disabled{opacity:.6}
+.set-product-options{grid-column:1/-1;padding:13px;border-top:1px solid #eee5df}
+.set-option-group{padding:10px 0;border-bottom:1px solid #f0e8e2}
+.set-option-group h5{margin:0 0 7px;font:700 13px Manrope,Arial,sans-serif}
+.set-option-group>p{margin:0 0 8px;color:#897b73;font-size:10px}
+.set-option-group select,.set-option-group input[type="number"],.set-option-group textarea{width:100%;min-height:42px;padding:10px;border:1px solid #e8dcd5;border-radius:5px;background:#fffdfa;color:#302824;font:12px Manrope,Arial,sans-serif}
+.set-option-group .dynamic-option{margin-top:7px}
+.set-option-group .flavor-quantity-row{font-size:11px}
+.set-builder .config-form>.config-section:first-child{padding-top:0}
+@media(max-width:600px){.set-product-card{grid-template-columns:68px minmax(0,1fr);gap:10px;padding:10px}.set-product-card>img{width:68px;height:68px}.set-product-info h4{font-size:12px}.set-product-options{padding:10px 0;grid-column:1/-1}}
