@@ -29,6 +29,7 @@ async function loadProduct(){
   setText('config-name',product.name);
   setText('config-price',money(product.price));
   const image=$('config-image');
+  image.loading='eager';image.fetchPriority='high';image.decoding='async';
   image.src=product.images[0]||('assets/'+(fallbackAssets[product.name]||'cake')+'.svg');
   image.alt=product.name;
 }
