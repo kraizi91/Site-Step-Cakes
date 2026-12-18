@@ -3,7 +3,7 @@ const db=createClient('https://bcjbfvbolpmyxgzavfte.supabase.co','sb_publishable
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('ru-RU')+' ₽';
 let products=[], selected=new Map();
-const today=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);$('order-date').min=today;
+
 function categoryName(p,cats){return cats.find(c=>c.id===p.category_id)?.name||p.category||''}
 async function loadCatalog(){
  const [{data:cats,error:ce},{data:rows,error:pe},{data:allowed,error:ae}]=await Promise.all([
