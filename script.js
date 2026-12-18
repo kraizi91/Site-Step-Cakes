@@ -296,24 +296,18 @@ async function loadPublicSeasonalSlides() {
         const img = document.createElement('img');
         img.className = 'seasonal-admin-photo';
         const originalUrl = slide.image_url;
-        const optimizedUrl = originalUrl.includes('/storage/v1/object/public/')
-          ? originalUrl.replace('/storage/v1/object/public/', '/storage/v1/render/image/public/') + (originalUrl.includes('?') ? '&' : '?') + 'width=1400&quality=78&format=webp'
-          : originalUrl;
-        img.src = optimizedUrl;
-        img.dataset.originalSrc = originalUrl;
+        // Для праздничных слайдов используем исходный публичный URL:
+        // админ-панель уже проверяет его доступность, а промежуточный
+        // image-transformation запрос на мобильных устройствах давал задержку.
         img.alt = slide.title || 'Праздничный слайд Step Cakes';
         img.loading = slideIndex === 0 ? 'eager' : 'lazy';
         img.fetchPriority = slideIndex === 0 ? 'high' : 'low';
         img.decoding = 'async';
         img.addEventListener('error', () => {
-          if (!img.dataset.fallbackAttempted) {
-            img.dataset.fallbackAttempted = 'true';
-            img.src = originalUrl;
-          } else {
-            img.classList.add('seasonal-image-error');
-            img.alt = 'Изображение временно недоступно';
-          }
+          img.classList.add('seasonal-image-error');
+          img.alt = 'Изображение временно недоступно';
         });
+        img.src = originalUrl;
         img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
         art.append(img);
       } else {
