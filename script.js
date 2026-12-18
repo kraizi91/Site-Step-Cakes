@@ -283,7 +283,7 @@ async function loadPublicSeasonalSlides() {
     if (!data || data.length === 0) return;
 
     const fragment = document.createDocumentFragment();
-    data.forEach((slide) => {
+    data.forEach((slide, slideIndex) => {
       const article = document.createElement('article');
       article.className = 'seasonal-slide';
 
@@ -300,8 +300,8 @@ async function loadPublicSeasonalSlides() {
         img.src = optimizedUrl;
         img.dataset.originalSrc = originalUrl;
         img.alt = slide.title || 'Праздничный слайд Step Cakes';
-        img.loading = fragment.childElementCount === 0 ? 'eager' : 'lazy';
-        img.fetchPriority = fragment.childElementCount === 0 ? 'high' : 'low';
+        img.loading = slideIndex === 0 ? 'eager' : 'lazy';
+        img.fetchPriority = slideIndex === 0 ? 'high' : 'low';
         img.decoding = 'async';
         img.addEventListener('error', () => {
           if (!img.dataset.fallbackAttempted) {
