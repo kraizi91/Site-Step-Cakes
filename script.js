@@ -265,24 +265,24 @@ async function loadPublicSeasonalSlides() {
   if (!track) return;
 
   try {
-    const { createClient } = await import('https://esm.sh/@supabase/supabase-js@2');
-    const supabase = createClient(
-      'https://bcjbfvbolpmyxgzavfte.supabase.co',
-      'sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM'
+    // Получаем слайды напрямую через REST API, не загружая Supabase JS SDK.
+    // Это убирает дополнительный сетевой запрос к esm.sh перед запросом слайдов.
+    const response = await fetch(
+      'https://bcjbfvbolpmyxgzavfte.supabase.co/rest/v1/seasonal_slides?select=title,subtitle,image_url,sort_order,price_label&active=eq.true&order=sort_order.asc,created_at.asc',
+      {
+        headers: {
+          apikey: 'sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM',
+          Authorization: 'Bearer sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM'
+        },
+        cache: 'no-store'
+      }
     );
-
-    const { data, error } = await supabase
-      .from('seasonal_slides')
-      .select('title, subtitle, image_url, sort_order, price_label')
-      .eq('active', true)
-      .order('sort_order', { ascending: true })
-      .order('created_at', { ascending: true });
-
-    if (error) {
-      console.error('Step Cakes: не удалось загрузить праздничные слайды:', error);
+    if (!response.ok) {
+      console.error('Step Cakes: не удалось загрузить праздничные слайды:', response.status);
       return;
     }
-    if (!data || data.length === 0) return;
+    const data = await response.json();
+    if (!Array.isArray(data) || data.length === 0) return;
 
     const fragment = document.createDocumentFragment();
     data.forEach((slide, slideIndex) => {
