@@ -37,14 +37,14 @@ async function loadOptions(){
   if(!product.id||!product.category_id)return;
   let links=[];
   if(product.product_type_id){
-    const {data,error}=await db.from('product_type_option_groups')
-      .select('group_id,sort_order,required_override').eq('product_type_id',product.product_type_id).order('sort_order');
-    if(error)throw error;
-    links=data||[];
-    const {data:packs, error:packError}=await db.from('product_type_pack_sizes')
-      .select('id,quantity,label,price_delta,active,sort_order').eq('product_type_id',product.product_type_id).eq('active',true).order('sort_order');
-    if(packError)throw packError;
-    productTypePackSizes=packs||[];
+    const [linkResult,packResult]=await Promise.all([
+      db.from('product_type_option_groups').select('group_id,sort_order,required_override').eq('product_type_id',product.product_type_id).order('sort_order'),
+      db.from('product_type_pack_sizes').select('id,quantity,label,price_delta,active,sort_order').eq('product_type_id',product.product_type_id).eq('active',true).order('sort_order')
+    ]);
+    if(linkResult.error)throw linkResult.error;
+    if(packResult.error)throw packResult.error;
+    links=linkResult.data||[];
+    productTypePackSizes=packResult.data||[];
   }else{
     const {data,error}=await db.from('category_option_groups')
       .select('group_id,sort_order,required_override').eq('category_id',product.category_id).order('sort_order');
