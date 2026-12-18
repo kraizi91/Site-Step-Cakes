@@ -258,3 +258,70 @@ header .cart-link{font-size:13px;padding:12px 16px}
  header.mobile-menu-open #menu{background:#f0e5df}
  header .cart-link{font-size:11px;padding:9px 11px;margin:0 0 0 auto}
 }
+
+
+/* Desktop scale-up: stronger hierarchy, larger content, less wasted space */
+@media(min-width:1100px){
+  header{height:88px;padding-left:6%;padding-right:6%}
+  .brand{font-size:32px;gap:14px}
+  .brand span{font-size:19px}
+  .brand small{font-size:10px}
+  header nav{gap:42px}
+  header nav a{font-size:17px}
+  header .top-cta{font-size:15px;padding:15px 25px}
+  header .cart-link{font-size:14px;padding:13px 18px}
+  .hero{
+    min-height:690px;
+    padding:64px 8% 78px;
+    grid-template-columns:1.05fr .95fr;
+    column-gap:48px;
+  }
+  .eyebrow,section>small,.catalog small,.custom small{font-size:12px;letter-spacing:2.2px}
+  .hero h1{font-size:clamp(72px,5.6vw,86px);line-height:1.04;margin:27px 0}
+  .hero p,.intro p,.catalog-head p,.custom p{font-size:16px;line-height:1.8;max-width:530px}
+  .hero .btn,.btn{font-size:14px;padding:18px 30px}
+  .rating{font-size:13px;margin-top:34px}
+  .hero-art{height:480px}
+  .hero-art img{width:min(460px,94%);height:460px;border-width:14px}
+  .sticker{padding:20px 25px;font-size:15px}
+  .sticker b{font-size:21px}
+  .hero-foot{font-size:11px;left:8%;bottom:23px}
+  .seasonal-feature{padding:64px 0 68px}
+  .seasonal-heading{max-width:820px;margin-bottom:28px}
+  .seasonal-heading small{font-size:12px}
+  .seasonal-heading h2{font-size:58px}
+  .seasonal-heading p{font-size:15px;max-width:620px}
+  .seasonal-track{gap:28px;padding-left:max(7%,calc((100% - 760px)/2));padding-right:max(7%,calc((100% - 760px)/2))}
+  .seasonal-slide{flex-basis:min(760px,78vw)}
+  .seasonal-art{height:450px}
+  .seasonal-main{font-size:54px}
+  .seasonal-illustration{font-size:78px}
+  .seasonal-caption{padding:24px 28px 27px}
+  .seasonal-caption h3{font-size:29px}
+  .seasonal-caption p{font-size:14px}
+  .seasonal-price{font-size:21px;padding:15px 20px}
+  .intro{padding:82px 9%;gap:52px}
+  .intro h2,.catalog h2,.custom h2,.order h2{font-size:58px;line-height:1.1}
+  .hand{font-size:29px}
+  .catalog{padding:82px 8%}
+  .catalog-head p{max-width:380px}
+  .filters{gap:12px;margin:26px 0 34px}
+  .filters button{font-size:13px;padding:12px 20px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px}
+  .product h3{font-size:23px;margin:15px 0 7px}
+  .product p{font-size:13px;line-height:1.65;min-height:44px}
+  .product strong{font-size:17px}
+  .product button,.product-order{font-size:13px;padding:14px;margin-top:12px}
+  .note{font-size:12px}
+  .custom img{height:500px}
+  .custom>div{padding:60px 10%}
+  .order{padding:82px 8%}
+  .steps{gap:45px;margin:36px 0 48px}
+  .steps b{font-size:29px}
+  .steps h3{font-size:25px}
+  .steps p{font-size:14px;line-height:1.75}
+  .order-bottom{font-size:14px}
+  .order-bottom small{font-size:12px}
+  footer{padding:32px 6%}
+  footer>span,footer>a:not(.brand){font-size:12px}
+}
