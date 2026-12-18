@@ -75,13 +75,15 @@ let items=[...fallbackItems];
 let activeFilter="all";
 
 const grid=document.querySelector('#products');
+function displayProductName(name){return String(name||'').replace(/бенто/gi,'мини');}
 function render(f=activeFilter){
 activeFilter=f;
 grid.innerHTML=items.filter(x=>f==='all'||x[2]===f).map(x=>{
 const gallery=x[5];
 const image=gallery?gallery[0]:`assets/${x[4]}.svg`;
-const photoView=gallery?`<div class="product-gallery" data-gallery="true"><img loading="lazy" decoding="async" fetchpriority="low" src="${image}" alt="${x[0]}"><button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button><span class="gallery-count">1 / ${gallery.length}</span><button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button></div>`:`<img loading="lazy" src="${image}" alt="${x[0]}">`;
-return `<article class="product" data-product="${x[0]}">${photoView}<h3>${x[0]}</h3><p>${x[3]}</p><strong>${x[1].toLocaleString('ru-RU')} ₽</strong><a class="product-order" href="configurator.html?product=${encodeURIComponent(x[0])}">Заказать ↗</a></article>`;
+const title=displayProductName(x[0]);
+const photoView=gallery?`<div class="product-gallery" data-gallery="true"><img loading="lazy" decoding="async" fetchpriority="low" src="${image}" alt="${title}"><button class="gallery-arrow gallery-prev" type="button" aria-label="Предыдущее фото">‹</button><span class="gallery-count">1 / ${gallery.length}</span><button class="gallery-arrow gallery-next" type="button" aria-label="Следующее фото">›</button></div>`:`<img loading="lazy" src="${image}" alt="${title}">`;
+return `<article class="product" data-product="${x[0]}">${photoView}<h3>${title}</h3><p>${displayProductName(x[3])}</p><strong>${x[1].toLocaleString('ru-RU')} ₽</strong><a class="product-order" href="configurator.html?product=${encodeURIComponent(x[0])}">Заказать ↗</a></article>`;
 }).join('');
 }
 render();
