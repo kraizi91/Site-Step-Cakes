@@ -178,19 +178,28 @@ function configuredQuantity(){
   const state=optionState[group.id];
   return Object.values(state?.quantities||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
 }
+function selectedPack(){
+  const group=optionGroups.find(item=>item.input_type==='flavor_quantity');
+  const state=group?optionState[group.id]:null;
+  if(!group||!state||state.pack==='custom')return null;
+  return productTypePackSizes.find(pack=>Number(pack.quantity)===Number(state.pack))||null;
+}
 function calculateOrderTotal(chosen=selectedOptions()){
   const quantity=configuredQuantity();
   const hasQuantityGroup=optionGroups.some(group=>group.input_type==='flavor_quantity');
   const base=product.price*(hasQuantityGroup?quantity:1);
+  const packExtra=Number(selectedPack()?.price_delta)||0;
   const extras=chosen.reduce((sum,item)=>sum+(Number(item.price_delta)||0),0);
-  return base+extras;
+  return base+packExtra+extras;
 }
 function updateSummary(){
   const chosen=selectedOptions();
   const quantity=configuredQuantity();
+  const pack=selectedPack();
   const rows=[['Изделие',product.name],...chosen.map(x=>[x.group,x.value])];
   if(optionGroups.some(group=>group.input_type==='flavor_quantity')&&quantity>0){
     rows.splice(1,0,['Базовая стоимость',money(product.price)+' × '+quantity+' шт.']);
+    if(pack)rows.splice(2,0,['Набор',pack.label||('Набор '+pack.quantity+' шт.')+(Number(pack.price_delta)>0?' (+'+money(pack.price_delta)+')':'')]);
   }
   $('summary-content').replaceChildren();
   rows.forEach(([label,value])=>{
