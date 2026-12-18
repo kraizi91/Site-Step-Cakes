@@ -380,6 +380,7 @@ $('category-form').addEventListener('submit',async event=>{
 let selectedOptionCategoryId = null;
 let selectedOptionProductTypeId = null;
 let cachedProductTypes = [];
+let cachedPackSizes = [];
 function showOptionCategoryList(){
   $('option-category-view').hidden = false;
   $('option-category-editor').hidden = true;
@@ -446,9 +447,79 @@ async function openProductType(type){
   $('product-type-group-wrap').hidden=false;
   $('category-group-wrap').hidden=false;
   $('new-option-group').hidden=false;
-  await loadOptionGroups(selectedOptionCategoryId);
-  $('product-type-group-wrap').append($('option-group-list'),$('new-option-group'),$('option-group-form'));
+  await Promise.all([loadOptionGroups(selectedOptionCategoryId),loadPackSizes()]);
+  $('product-type-group-wrap').append($('pack-size-manager'),$('option-group-list'),$('new-option-group'),$('option-group-form'));
 }
+async function loadPackSizes(){
+  if(!selectedOptionProductTypeId)return;
+  message('pack-size-message','Загружаем наборы…');
+  const {data,error}=await supabase.from('product_type_pack_sizes')
+    .select('id,quantity,label,price_delta,active,sort_order')
+    .eq('product_type_id',selectedOptionProductTypeId)
+    .order('sort_order').order('quantity');
+  if(error){message('pack-size-message','Не удалось загрузить наборы: '+error.message);return;}
+  cachedPackSizes=data||[];
+  renderPackSizes();
+  message('pack-size-message','');
+}
+function resetPackSizeForm(){
+  $('pack-size-form').reset();
+  $('pack-size-id').value='';
+  $('pack-size-price').value='0';
+  $('pack-size-form-title').textContent='Добавить набор';
+  $('pack-size-form').querySelector('button[type="submit"]').textContent='Добавить набор';
+  $('cancel-pack-size').hidden=true;
+}
+function renderPackSizes(){
+  const list=$('pack-size-list');if(!list)return;list.replaceChildren();
+  if(!cachedPackSizes.length){const empty=document.createElement('p');empty.className='empty-options';empty.textContent='Наборов пока нет. Добавьте первый ниже.';list.append(empty);return;}
+  cachedPackSizes.forEach(pack=>{
+    const row=document.createElement('article');row.className='pack-size-row';
+    const copy=document.createElement('div');copy.className='item-copy';
+    const title=document.createElement('b');title.textContent=pack.label||('Набор '+pack.quantity+' шт.');
+    const meta=document.createElement('small');meta.textContent=pack.quantity+' шт. · '+(Number(pack.price_delta)>0?'доплата +'+Number(pack.price_delta).toLocaleString('ru-RU')+' ₽':'без надбавки')+(pack.active?'':' · скрыт');
+    copy.append(title,meta);
+    const actions=document.createElement('div');actions.className='pack-size-actions';
+    const edit=document.createElement('button');edit.type='button';edit.textContent='Изменить';edit.addEventListener('click',()=>{
+      $('pack-size-id').value=pack.id;$('pack-size-quantity').value=pack.quantity;
+      $('pack-size-label').value=pack.label;$('pack-size-price').value=pack.price_delta;
+      $('pack-size-form-title').textContent='Изменить набор';
+      $('pack-size-form').querySelector('button[type="submit"]').textContent='Сохранить изменения';
+      $('cancel-pack-size').hidden=false;
+      $('pack-size-form').scrollIntoView({behavior:'smooth',block:'center'});
+    });
+    const toggle=document.createElement('button');toggle.type='button';toggle.textContent=pack.active?'Скрыть':'Показать';toggle.addEventListener('click',async()=>{
+      const {error}=await supabase.from('product_type_pack_sizes').update({active:!pack.active}).eq('id',pack.id);
+      if(error)message('pack-size-message','Не удалось изменить видимость: '+error.message);else await loadPackSizes();
+    });
+    const del=document.createElement('button');del.type='button';del.className='danger';del.textContent='Удалить';del.addEventListener('click',async()=>{
+      if(!confirm('Удалить набор «'+(pack.label||pack.quantity+' шт.')+'»?'))return;
+      const {error}=await supabase.from('product_type_pack_sizes').delete().eq('id',pack.id);
+      if(error)message('pack-size-message','Не удалось удалить набор: '+error.message);else await loadPackSizes();
+    });
+    actions.append(edit,toggle,del);row.append(copy,actions);list.append(row);
+  });
+}
+$('cancel-pack-size').addEventListener('click',resetPackSizeForm);
+$('pack-size-form').addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!selectedOptionProductTypeId){message('pack-size-message','Сначала выберите вид изделия.');return;}
+  const quantity=Number($('pack-size-quantity').value);
+  const label=$('pack-size-label').value.trim();
+  const price_delta=Number($('pack-size-price').value);
+  if(!Number.isInteger(quantity)||quantity<1||!label||!Number.isFinite(price_delta)||price_delta<0){
+    message('pack-size-message','Проверьте количество, подпись и надбавку.');return;
+  }
+  const id=$('pack-size-id').value;
+  const duplicate=cachedPackSizes.find(pack=>pack.quantity===quantity&&pack.id!==id);
+  if(duplicate){message('pack-size-message','Набор с таким количеством уже существует. Измените существующий набор.');return;}
+  const payload={product_type_id:selectedOptionProductTypeId,quantity,label,price_delta,active:true,sort_order:id?(cachedPackSizes.find(pack=>pack.id===id)?.sort_order??cachedPackSizes.length):cachedPackSizes.length+1};
+  const result=id
+    ? await supabase.from('product_type_pack_sizes').update({quantity,label,price_delta}).eq('id',id)
+    : await supabase.from('product_type_pack_sizes').insert(payload);
+  if(result.error){message('pack-size-message','Не удалось сохранить набор: '+result.error.message);return;}
+  resetPackSizeForm();message('pack-size-message','Набор сохранён.');await loadPackSizes();
+});
 $('new-product-type').addEventListener('click',async()=>{
   const v=await openOptionDialog({title:'Новый вид изделия',nameLabel:'Название вида',submitLabel:'Добавить'});
   if(!v)return;
