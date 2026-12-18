@@ -253,29 +253,5 @@ $('contact-method').addEventListener('change',()=>{
   $('customer-contact').placeholder=$('contact-method').value==='Телефон'?'Например, +7 900 000-00-00':'Ссылка на профиль или короткое имя ВКонтакте';
   $('customer-contact').inputMode=$('contact-method').value==='Телефон'?'tel':'text';
 });
-$('send-order').addEventListener('click',async()=>{
-  const required=['order-date','order-size','customer-name','customer-contact','personal-consent'];
-  for(const id of required){const el=$(id);if(!el.checkValidity()){el.reportValidity();el.focus();return;}}
-  if(!validateOptions())return;
-  const btn=$('send-order'),status=$('form-status');
-  const chosen=selectedOptions();
-  const basePrice=calculateOrderTotal(chosen);
-  btn.disabled=true;btn.textContent='Отправляем заявку…';status.textContent='Пожалуйста, подождите. Не закрывайте страницу.';
-  const fields={
-    _subject:'Новая заявка Step Cakes — '+product.name,_template:'table',_honey:'',
-    name:$('customer-name').value.trim(),contact_method:$('contact-method').value,
-    contact:$('customer-contact').value.trim(),product:product.name,
-    catalog_price:'от '+money(basePrice),
-    options:chosen.map(x=>x.group+': '+x.value+(x.price_delta?' (+'+money(x.price_delta)+')':'')).join('; ')||'Не выбраны',
-    design_note:$('design-note').value.trim()||'Не указаны',
-    requested_date:$('order-date').value,size_or_quantity:$('order-size').value.trim(),
-    consent:'Получено на сайте Step Cakes'
-  };
-  try{
-    const response=await fetch('https://formsubmit.co/ajax/spetcakes@yandex.ru',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(fields)});
-    let result={};try{result=await response.json();}catch(e){}
-    if(!response.ok||result.success===false||result.success==='false')throw new Error(result.message||'Сервис не подтвердил приём заявки');
-    status.textContent='Заявка передана сервису отправки. Настя свяжется с вами после получения письма и подтвердит заказ, дату и стоимость.';
-    btn.textContent='Заявка отправлена ✓';$('vk-after-submit').hidden=false;btn.disabled=true;
-  }catch(error){console.error('Step Cakes form error:',error);status.textContent='Не удалось отправить заявку. Проверьте подключение к интернету и попробуйте ещё раз или свяжитесь с Настей во ВКонтакте.';btn.disabled=false;btn.textContent='Повторить отправку';}
-});
+function readCart(){try{return JSON.parse(localStorage.getItem('stepcakes_cart')||'[]')}catch(e){return []}}
+$('add-to-cart').addEventListener('click',()=>{if(!validateOptions())return;const chosen=selectedOptions(),quantity=configuredQuantity(),details=chosen.map(x=>({group:x.group,value:x.value,price_delta:Number(x.price_delta)||0}));const rows=details.map(x=>x.group+': '+x.value);if(optionGroups.some(g=>g.input_type==='flavor_quantity')&&quantity>0){const pack=selectedPack();if(pack)rows.unshift('Набор: '+(pack.label||pack.quantity+' шт.'))}const cart=readCart();cart.push({id:'item-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:'product',product_id:product.id,name:product.name,quantity,details:rows,price:calculateOrderTotal(chosen),comment:$('design-note').value.trim(),added_at:new Date().toISOString()});localStorage.setItem('stepcakes_cart',JSON.stringify(cart));$('form-status').textContent='Добавлено в корзину! Можно вернуться в каталог и выбрать ещё изделия.';const btn=$('add-to-cart');btn.textContent='Добавлено ✓';btn.disabled=true;setTimeout(()=>{btn.textContent='Добавить в корзину';btn.disabled=false},1600)});
