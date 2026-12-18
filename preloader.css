@@ -1,0 +1,7 @@
+#site-preloader{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#faf7f3;opacity:1;visibility:visible;transition:opacity .45s ease,visibility .45s ease}
+#site-preloader.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+#site-preloader .preloader-cupcake{font-size:clamp(58px,10vw,82px);line-height:1;display:block;transform-origin:50% 58%;animation:stepcakes-spin 1.35s ease-in-out infinite}
+#site-preloader .preloader-brand{font:800 19px Manrope,Arial,sans-serif;letter-spacing:.04em;color:#302824}
+#site-preloader .preloader-caption{margin-top:-12px;font:500 11px Manrope,Arial,sans-serif;letter-spacing:.19em;text-transform:uppercase;color:#9c8d85}
+@keyframes stepcakes-spin{0%{transform:rotate(0) scale(1)}25%{transform:rotate(12deg) scale(1.06)}50%{transform:rotate(0) scale(1)}75%{transform:rotate(-12deg) scale(1.06)}100%{transform:rotate(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#site-preloader .preloader-cupcake{animation:none}#site-preloader{transition:none}}
