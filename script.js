@@ -304,13 +304,14 @@ async function loadPublicSeasonalSlides() {
         img.fetchPriority = fragment.childElementCount === 0 ? 'high' : 'low';
         img.decoding = 'async';
         img.addEventListener('error', () => {
-          if (img.src !== img.dataset.originalSrc) {
-            img.src = img.dataset.originalSrc;
+          if (!img.dataset.fallbackAttempted) {
+            img.dataset.fallbackAttempted = 'true';
+            img.src = originalUrl;
           } else {
             img.classList.add('seasonal-image-error');
             img.alt = 'Изображение временно недоступно';
           }
-        }, { once: true });
+        });
         img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
         art.append(img);
       } else {
