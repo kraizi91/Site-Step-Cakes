@@ -18,7 +18,12 @@ async function loadCatalog(){
  $('set-products').replaceChildren();
  for(const p of products){
   const card=document.createElement('article');card.className='set-product-card';
-  const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.src=(p.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||'assets/cake.svg';img.alt=p.name;
+  const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';const originalImage=(p.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||'assets/cake.svg';
+  const optimizedImage=originalImage.includes('/storage/v1/object/public/')
+   ? originalImage.replace('/storage/v1/object/public/','/storage/v1/render/image/public/')+(originalImage.includes('?')?'&':'?')+'width=520&quality=76&format=webp'
+   : originalImage;
+  img.onerror=()=>{if(img.dataset.fallbackAttempted!=='true'&&optimizedImage!==originalImage){img.dataset.fallbackAttempted='true';img.src=originalImage;}};
+  img.src=optimizedImage;img.alt=p.name;
   const info=document.createElement('div');info.className='set-product-info';
   const title=document.createElement('h4');title.textContent=p.name;
   const price=document.createElement('b');price.textContent='от '+money(p.price);
