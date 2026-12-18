@@ -397,6 +397,9 @@ async function openOptionCategory(category){
   selectedOptionProductTypeId = null;
   $('category-group-wrap').append($('option-group-list'),$('new-option-group'),$('option-group-form'));
   const isDesserts = category.slug === 'desserts';
+  const isSets = category.slug === 'sets' || category.name === 'Наборы';
+  $('set-allowed-products').hidden = !isSets;
+  if(isSets) await loadSetAllowedProducts();
   $('product-type-list-wrap').hidden = !isDesserts;
   $('product-type-group-wrap').hidden = true;
   $('category-group-wrap').hidden = isDesserts;
@@ -418,6 +421,46 @@ function renderOptionCategoryList(){
     const edit=document.createElement('button');edit.type='button';edit.className='primary compact';edit.textContent='Изменить';edit.addEventListener('click',()=>openOptionCategory(category));
     actions.append(edit);row.append(copy,actions);list.append(row);
   });
+}
+async function loadSetAllowedProducts(){
+  const section=$('set-allowed-products');if(!section)return;
+  section.hidden=false;
+  message('set-allowed-products-message','Загружаем товары…');
+  const [{data:products,error:productError},{data:allowed,error:allowedError}]=await Promise.all([
+    supabase.from('products').select('id,name,price,category,category_id,active').order('sort_order').order('name'),
+    supabase.from('set_builder_allowed_products').select('product_id,active,sort_order')
+  ]);
+  if(productError||allowedError){
+    message('set-allowed-products-message','Не удалось загрузить настройки: '+(productError||allowedError).message+' Если таблица ещё не создана, выполните set-builder-allowed-products.sql в Supabase.');
+    return;
+  }
+  const enabled=new Map((allowed||[]).map(row=>[row.product_id,row]));
+  const list=$('set-allowed-products-list');list.replaceChildren();
+  const candidates=(products||[]).filter(p=>p.active&&!/^набор/i.test(p.name));
+  if(!candidates.length){list.textContent='Нет активных товаров для выбора.';return;}
+  candidates.forEach(product=>{
+    const row=document.createElement('article');row.className='item';
+    const copy=document.createElement('div');copy.className='item-copy';
+    const title=document.createElement('b');title.textContent=product.name;
+    const meta=document.createElement('small');meta.textContent=Number(product.price||0).toLocaleString('ru-RU')+' ₽ · '+(product.category||'Товар');
+    copy.append(title,meta);
+    const label=document.createElement('label');label.className='check';label.style.margin='0';
+    const check=document.createElement('input');check.type='checkbox';check.checked=enabled.has(product.id);
+    const text=document.createElement('span');text.textContent=check.checked?'Разрешён в наборах':'Не добавлять';
+    check.addEventListener('change',async()=>{
+      check.disabled=true;
+      const result=check.checked
+        ? await supabase.from('set_builder_allowed_products').upsert({product_id:product.id,active:true,sort_order:enabled.get(product.id)?.sort_order||0},{onConflict:'product_id'})
+        : await supabase.from('set_builder_allowed_products').delete().eq('product_id',product.id);
+      check.disabled=false;
+      if(result.error){check.checked=!check.checked;text.textContent=check.checked?'Разрешён в наборах':'Не добавлять';message('set-allowed-products-message','Не удалось сохранить: '+result.error.message);return;}
+      if(check.checked)enabled.set(product.id,{product_id:product.id,active:true});else enabled.delete(product.id);
+      text.textContent=check.checked?'Разрешён в наборах':'Не добавлять';
+      message('set-allowed-products-message','Настройка сохранена.');
+    });
+    label.append(check,text);row.append(copy,label);list.append(row);
+  });
+  message('set-allowed-products-message','Отметьте нужные товары — настройки сохраняются автоматически.');
 }
 async function loadProductTypes(categoryId){
   const {data,error}=await supabase.from('product_types').select('*').eq('category_id',categoryId).order('sort_order').order('name');
