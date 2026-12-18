@@ -30,7 +30,16 @@ async function loadProduct(){
   setText('config-price',money(product.price));
   const image=$('config-image');
   image.loading='eager';image.fetchPriority='high';image.decoding='async';
-  image.src=product.images[0]||('assets/'+(fallbackAssets[product.name]||'cake')+'.svg');
+  const originalImage=product.images[0]||('assets/'+(fallbackAssets[product.name]||'cake')+'.svg');
+  const optimizedImage=originalImage.includes('/storage/v1/object/public/')
+    ? originalImage.replace('/storage/v1/object/public/','/storage/v1/render/image/public/')+(originalImage.includes('?')?'&':'?')+'width=1100&quality=82&format=webp'
+    : originalImage;
+  image.onerror=()=>{
+    if(image.dataset.fallbackAttempted!=='true' && optimizedImage!==originalImage){
+      image.dataset.fallbackAttempted='true';image.src=originalImage;
+    }
+  };
+  image.src=optimizedImage;
   image.alt=product.name;
 }
 async function loadOptions(){
