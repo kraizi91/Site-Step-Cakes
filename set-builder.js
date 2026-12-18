@@ -18,7 +18,7 @@ async function loadCatalog(){
  $('set-products').replaceChildren();
  for(const p of products){
   const card=document.createElement('article');card.className='set-product-card';
-  const img=document.createElement('img');img.src=(p.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||'assets/cake.svg';img.alt=p.name;
+  const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.src=(p.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order)[0]?.image_url||'assets/cake.svg';img.alt=p.name;
   const info=document.createElement('div');info.className='set-product-info';
   const title=document.createElement('h4');title.textContent=p.name;
   const price=document.createElement('b');price.textContent='от '+money(p.price);
