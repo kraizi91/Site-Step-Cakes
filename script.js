@@ -120,9 +120,23 @@ document.querySelector('.filters').addEventListener('click',event=>{
 const b=event.target.closest('button[data-filter]');if(!b)return;
 document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('active',x===b));render(b.dataset.filter);
 });
-document.querySelector('#menu').addEventListener('click',()=>{
-const n=document.querySelector('nav');n.style.display=n.style.display==='flex'?'none':'flex';n.style.position='absolute';n.style.top='68px';n.style.left='0';n.style.right='0';n.style.padding='22px';n.style.background='#faf7f2';n.style.flexDirection='column';
-});
+const siteHeader=document.querySelector('header');
+const menuButton=document.querySelector('#menu');
+const siteNav=siteHeader?.querySelector('nav');
+if(siteHeader&&menuButton&&siteNav){
+  const closeMenu=()=>{siteHeader.classList.remove('mobile-menu-open');menuButton.setAttribute('aria-expanded','false');};
+  menuButton.setAttribute('aria-expanded','false');
+  menuButton.setAttribute('aria-controls','site-navigation');
+  siteNav.id='site-navigation';
+  menuButton.addEventListener('click',()=>{
+    const opened=siteHeader.classList.toggle('mobile-menu-open');
+    menuButton.setAttribute('aria-expanded',String(opened));
+  });
+  siteNav.querySelectorAll('a').forEach(link=>link.addEventListener('click',closeMenu));
+  document.addEventListener('click',event=>{if(!siteHeader.contains(event.target))closeMenu();});
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu();});
+  window.addEventListener('resize',()=>{if(window.innerWidth>600)closeMenu();});
+}
 
 // Управление праздничной каруселью: бесшовный бесконечный цикл.
 function setupSeasonalSlider() {
