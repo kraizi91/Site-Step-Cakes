@@ -35,9 +35,14 @@ async function loadCatalog(){
  }
 }
 async function loadProductConfig(p){
- let links=[];
+ let links=[],packs=[];
  if(p.product_type_id){
-  const {data,error}=await db.from('product_type_option_groups').select('group_id,sort_order,required_override').eq('product_type_id',p.product_type_id).order('sort_order');if(error)throw error;links=data||[];
+  const [linkResult,packResult]=await Promise.all([
+   db.from('product_type_option_groups').select('group_id,sort_order,required_override').eq('product_type_id',p.product_type_id).order('sort_order'),
+   db.from('product_type_pack_sizes').select('quantity,label,price_delta,active,sort_order').eq('product_type_id',p.product_type_id).eq('active',true).order('sort_order')
+  ]);
+  if(linkResult.error)throw linkResult.error;if(packResult.error)throw packResult.error;
+  links=linkResult.data||[];packs=packResult.data||[];
  }else if(p.category_id){
   const {data,error}=await db.from('category_option_groups').select('group_id,sort_order,required_override').eq('category_id',p.category_id).order('sort_order');if(error)throw error;links=data||[];
  }
@@ -45,8 +50,6 @@ async function loadProductConfig(p){
  if(links.length){const {data,error}=await db.from('option_groups').select('id,name,description,input_type,required,sort_order,option_values(id,name,description,price_delta,sort_order,active)').in('id',links.map(x=>x.group_id)).eq('active',true).order('sort_order');if(error)throw error;
   groups=(data||[]).map(g=>({...g,required:links.find(x=>x.group_id===g.id)?.required_override??g.required,option_values:(g.option_values||[]).filter(v=>v.active).sort((a,b)=>a.sort_order-b.sort_order)})).sort((a,b)=>a.sort_order-b.sort_order);
  }
- let packs=[];
- if(p.product_type_id){const {data,error}=await db.from('product_type_pack_sizes').select('quantity,label,price_delta,active,sort_order').eq('product_type_id',p.product_type_id).eq('active',true).order('sort_order');if(error)throw error;packs=data||[]}
  return {product:p,groups,packs,state:{}};
 }
 function renderProductOptions(item,root){
