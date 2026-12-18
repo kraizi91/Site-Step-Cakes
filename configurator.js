@@ -16,6 +16,7 @@ const fallbackAssets={
  'Пирожное «Картошка»':'potato','Капкейки':'cupcakes'
 };
 function setText(id,value){$(id).textContent=value;}
+function displayProductName(name){return String(name||'').replace(/бенто/gi,'мини');}
 function money(value){return Number(value||0).toLocaleString('ru-RU')+' ₽';}
 function minimumPerFlavor(){return product.name==='Пирожное «Картошка»'?4:1;}
 
@@ -26,7 +27,7 @@ async function loadProduct(){
   if(error)throw error;
   if(!data)throw new Error('Изделие не найдено в активном каталоге');
   product={id:data.id,name:data.name,category_id:data.category_id,product_type_id:data.product_type_id||null,price:Number(data.price)||0,images:(data.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url)};
-  setText('config-name',product.name);
+  setText('config-name',displayProductName(product.name));
   setText('config-price',money(product.price));
   const image=$('config-image');
   image.loading='eager';image.fetchPriority='high';image.decoding='async';
@@ -40,7 +41,7 @@ async function loadProduct(){
     }
   };
   image.src=optimizedImage;
-  image.alt=product.name;
+  image.alt=displayProductName(product.name);
 }
 async function loadOptions(){
   if(!product.id||!product.category_id)return;
@@ -209,7 +210,7 @@ function updateSummary(){
   const chosen=selectedOptions();
   const quantity=configuredQuantity();
   const pack=selectedPack();
-  const rows=[['Изделие',product.name],...chosen.map(x=>[x.group,x.value])];
+  const rows=[['Изделие',displayProductName(product.name)],...chosen.map(x=>[x.group,x.value])];
   if(optionGroups.some(group=>group.input_type==='flavor_quantity')&&quantity>0){
     rows.splice(1,0,['Базовая стоимость',money(product.price)+' × '+quantity+' шт.']);
     if(pack)rows.splice(2,0,['Набор',(pack.label||('Набор '+pack.quantity+' шт.'))+(Number(pack.price_delta)>0?' (+'+money(pack.price_delta)+')':'')]);
@@ -262,4 +263,4 @@ async function initialize(){
 initialize();
 
 function readCart(){try{return JSON.parse(localStorage.getItem('stepcakes_cart')||'[]')}catch(e){return []}}
-$('add-to-cart').addEventListener('click',()=>{if(!validateOptions())return;const chosen=selectedOptions(),quantity=configuredQuantity(),details=chosen.map(x=>({group:x.group,value:x.value,price_delta:Number(x.price_delta)||0}));const rows=details.map(x=>x.group+': '+x.value);if(optionGroups.some(g=>g.input_type==='flavor_quantity')&&quantity>0){const pack=selectedPack();if(pack)rows.unshift('Набор: '+(pack.label||pack.quantity+' шт.'))}const cart=readCart();cart.push({id:'item-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:'product',product_id:product.id,name:product.name,quantity,details:rows,price:calculateOrderTotal(chosen),comment:$('design-note').value.trim(),added_at:new Date().toISOString()});localStorage.setItem('stepcakes_cart',JSON.stringify(cart));$('form-status').textContent='Добавлено в корзину! Можно вернуться в каталог и выбрать ещё изделия.';const btn=$('add-to-cart');btn.textContent='Добавлено ✓';btn.disabled=true;setTimeout(()=>{btn.textContent='Добавить в корзину';btn.disabled=false},1600)});
+$('add-to-cart').addEventListener('click',()=>{if(!validateOptions())return;const chosen=selectedOptions(),quantity=configuredQuantity(),details=chosen.map(x=>({group:x.group,value:x.value,price_delta:Number(x.price_delta)||0}));const rows=details.map(x=>x.group+': '+x.value);if(optionGroups.some(g=>g.input_type==='flavor_quantity')&&quantity>0){const pack=selectedPack();if(pack)rows.unshift('Набор: '+(pack.label||pack.quantity+' шт.'))}const cart=readCart();cart.push({id:'item-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:'product',product_id:product.id,name:displayProductName(product.name),quantity,details:rows,price:calculateOrderTotal(chosen),comment:$('design-note').value.trim(),added_at:new Date().toISOString()});localStorage.setItem('stepcakes_cart',JSON.stringify(cart));$('form-status').textContent='Добавлено в корзину! Можно вернуться в каталог и выбрать ещё изделия.';const btn=$('add-to-cart');btn.textContent='Добавлено ✓';btn.disabled=true;setTimeout(()=>{btn.textContent='Добавить в корзину';btn.disabled=false},1600)});
