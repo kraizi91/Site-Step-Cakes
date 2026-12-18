@@ -431,3 +431,8 @@ header .vk-header-link svg{display:block;width:25px;height:25px;fill:currentColo
   header .vk-header-link{width:38px;height:38px;flex-basis:38px}
   header .vk-header-link svg{width:21px;height:21px}
 }
+
+
+/* Compact VK reviews icon on desktop; mobile size stays defined below */
+.rating-vk{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;vertical-align:middle;color:var(--rose);flex:0 0 16px}
+.rating-vk svg{display:block;width:14px;height:14px;fill:currentColor}
