@@ -513,3 +513,22 @@
 #product-type-group-wrap{margin-top:16px}
 #product-type-group-wrap .option-editor-head{padding:15px;background:#faf5f1;border-radius:10px}
 @media(max-width:600px){#product-type-list-wrap .section-head{align-items:stretch;flex-direction:column}#product-type-list-wrap .section-head button{width:100%;min-height:46px}#product-type-list .item{display:grid;grid-template-columns:1fr;gap:12px}#product-type-list .item-actions{display:grid;grid-template-columns:1fr 1fr;width:100%}#product-type-list .item-actions button{min-height:44px}}
+
+/* Управление фиксированными наборами видов изделий */
+.pack-manager{margin:18px 0 24px;padding:20px;border:1px solid #eadfd8;border-radius:16px;background:#fffdfa}
+.pack-manager .section-head{margin:0 0 14px}
+.pack-manager .section-head h3{margin:4px 0}
+.pack-size-list{display:grid;gap:9px;margin-bottom:16px}
+.pack-size-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 15px;border:1px solid #eee3dc;border-radius:12px;background:#fff}
+.pack-size-row .item-copy{display:grid;gap:4px}
+.pack-size-row small{color:#8a776d}
+.pack-size-actions{display:flex;flex-wrap:wrap;gap:7px}
+.pack-size-actions button{min-height:40px;padding:8px 12px}
+.pack-size-form{margin:0;padding:16px;background:#faf5f1}
+.pack-size-form h4{margin:0 0 12px;color:#60483f;font-size:17px}
+@media(max-width:600px){
+ .pack-manager{padding:14px}
+ .pack-size-row{align-items:stretch;flex-direction:column}
+ .pack-size-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pack-size-actions button{padding:8px 5px;min-height:44px}
+}
