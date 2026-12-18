@@ -308,8 +308,22 @@ async function loadPublicSeasonalSlides() {
         img.loading = slideIndex === 0 ? 'eager' : 'lazy';
         img.fetchPriority = slideIndex === 0 ? 'high' : 'low';
         img.decoding = 'async';
-        img.addEventListener('load', () => {
-          if (slideIndex === 0) signalSeasonalReady();
+        img.addEventListener('load', async () => {
+          if (slideIndex !== 0) return;
+          // load означает получение файла, но не гарантирует, что браузер
+          // уже декодировал изображение и успел нарисовать его на экране.
+          try {
+            if (typeof img.decode === 'function') await img.decode();
+          } catch (_) {
+            // Если decode отклонён, продолжаем после двух кадров отрисовки.
+          }
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              // Небольшой запас после фактической отрисовки убирает
+              // заметный пользователю короткий пустой кадр.
+              window.setTimeout(signalSeasonalReady, 120);
+            });
+          });
         }, { once: true });
         img.addEventListener('error', () => {
           img.classList.add('seasonal-image-error');
