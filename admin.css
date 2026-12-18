@@ -615,3 +615,39 @@
   }
   #set-allowed-products-list label.check input { flex: 0 0 18px; width:18px; height:18px; }
 }
+
+
+/* Desktop readability: category chooser and characteristics workspace */
+@media (min-width: 601px) {
+  #options-panel > .section-head .muted {
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  #option-category-list { gap: 13px; }
+  #option-category-list > .item {
+    min-height: 82px;
+    padding: 19px 22px;
+    gap: 20px;
+    border-radius: 10px;
+  }
+  #option-category-list .item-copy b {
+    font: 700 17px/1.45 Manrope, Arial, sans-serif;
+    letter-spacing: -.15px;
+  }
+  #option-category-list .item-copy small {
+    margin-top: 7px;
+    font: 500 13px/1.55 Manrope, Arial, sans-serif;
+  }
+  #option-category-list .item-actions button {
+    min-height: 44px;
+    padding: 10px 16px;
+    font-size: 13px;
+    border-radius: 7px;
+  }
+  .option-editor-head h3 { font-size: 30px; }
+  #product-type-list .item-copy b { font-size: 17px; line-height: 1.5; }
+  #product-type-list .item-copy small { font-size: 13px; line-height: 1.55; }
+  #product-type-list .item-actions button { min-height: 44px; padding: 10px 15px; font-size: 13px; }
+  #options-panel .section-head h2 { font-size: 34px; }
+  #options-panel .eyebrow { font-size: 10px; }
+}
