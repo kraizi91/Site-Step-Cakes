@@ -5,6 +5,7 @@ const money=n=>Number(n||0).toLocaleString('ru-RU')+' ₽';
 let products=[], selected=new Map();
 
 function categoryName(p,cats){return cats.find(c=>c.id===p.category_id)?.name||p.category||''}
+function displayProductName(name){return String(name||'').replace(/бенто/gi,'мини');}
 async function loadCatalog(){
  const [{data:cats,error:ce},{data:rows,error:pe},{data:allowed,error:ae}]=await Promise.all([
   db.from('product_categories').select('id,name,slug').eq('active',true),
@@ -23,9 +24,9 @@ async function loadCatalog(){
    ? originalImage.replace('/storage/v1/object/public/','/storage/v1/render/image/public/')+(originalImage.includes('?')?'&':'?')+'width=520&quality=76&format=webp'
    : originalImage;
   img.onerror=()=>{if(img.dataset.fallbackAttempted!=='true'&&optimizedImage!==originalImage){img.dataset.fallbackAttempted='true';img.src=originalImage;}};
-  img.src=optimizedImage;img.alt=p.name;
+  img.src=optimizedImage;img.alt=displayProductName(p.name);
   const info=document.createElement('div');info.className='set-product-info';
-  const title=document.createElement('h4');title.textContent=p.name;
+  const title=document.createElement('h4');title.textContent=displayProductName(p.name);
   const price=document.createElement('b');price.textContent='от '+money(p.price);
   const btn=document.createElement('button');btn.type='button';btn.className='set-add';btn.textContent='Добавить';
   const options=document.createElement('div');options.className='set-product-options';options.hidden=true;
@@ -96,9 +97,9 @@ function itemResult(item){
 function renderSummary(){
  const root=$('set-summary');root.replaceChildren();let total=0;
  if(!selected.size){const p=document.createElement('p');p.className='config-loading';p.textContent='Пока ничего не добавлено.';root.append(p)}
- selected.forEach(item=>{const result=itemResult(item);total+=result.total;const row=document.createElement('div');row.className='summary-row';const name=document.createElement('b');name.textContent=item.product.name;const detail=document.createElement('span');detail.textContent=result.lines.join(' · ')||'Без дополнительных параметров';const price=document.createElement('b');price.textContent=money(result.total);row.append(name,detail,price);root.append(row)});
+ selected.forEach(item=>{const result=itemResult(item);total+=result.total;const row=document.createElement('div');row.className='summary-row';const name=document.createElement('b');name.textContent=displayProductName(item.product.name);const detail=document.createElement('span');detail.textContent=result.lines.join(' · ')||'Без дополнительных параметров';const price=document.createElement('b');price.textContent=money(result.total);row.append(name,detail,price);root.append(row)});
  $('set-total').textContent=money(total);
 }
 function readCart(){try{return JSON.parse(localStorage.getItem('stepcakes_cart')||'[]')}catch(e){return []}}
-$('add-set-to-cart').addEventListener('click',()=>{if(!selected.size){alert('Добавьте в набор хотя бы одно изделие.');return}let valid=true;const entries=[];selected.forEach(item=>{const r=itemResult(item);if(!r.valid)valid=false;entries.push({id:'set-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:'set-item',name:item.product.name,set_name:'Индивидуальный набор',details:r.lines,price:r.total,comment:$('set-note').value.trim(),added_at:new Date().toISOString()})});if(!valid){alert('Проверьте обязательные характеристики и количество изделий.');return}const cart=readCart();cart.push(...entries);localStorage.setItem('stepcakes_cart',JSON.stringify(cart));$('set-status').textContent='Набор добавлен в корзину. Можно продолжить покупки или перейти к оформлению.';const btn=$('add-set-to-cart');btn.textContent='Добавлено ✓';btn.disabled=true;setTimeout(()=>{btn.textContent='Добавить набор в корзину';btn.disabled=false},1600)});
+$('add-set-to-cart').addEventListener('click',()=>{if(!selected.size){alert('Добавьте в набор хотя бы одно изделие.');return}let valid=true;const entries=[];selected.forEach(item=>{const r=itemResult(item);if(!r.valid)valid=false;entries.push({id:'set-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),type:'set-item',name:displayProductName(item.product.name),set_name:'Свой набор',details:r.lines,price:r.total,comment:$('set-note').value.trim(),added_at:new Date().toISOString()})});if(!valid){alert('Проверьте обязательные характеристики и количество изделий.');return}const cart=readCart();cart.push(...entries);localStorage.setItem('stepcakes_cart',JSON.stringify(cart));$('set-status').textContent='Свой набор добавлен в корзину. Можно продолжить покупки или перейти к оформлению.';const btn=$('add-set-to-cart');btn.textContent='Добавлено ✓';btn.disabled=true;setTimeout(()=>{btn.textContent='Добавить свой набор в корзину';btn.disabled=false},1600)});
 loadCatalog().catch(e=>{console.error(e);$('set-products').textContent='Не удалось загрузить каталог: '+(e.message||e)});
