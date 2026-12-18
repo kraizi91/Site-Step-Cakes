@@ -532,3 +532,86 @@
  .pack-size-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
  .pack-size-actions button{padding:8px 5px;min-height:44px}
 }
+
+
+/* Конструктор наборов: единая типографика с остальными разделами админ-панели */
+#set-allowed-products {
+  font-family: Manrope, Arial, sans-serif;
+  color: var(--ink);
+}
+#set-allowed-products .section-head h3 {
+  margin: 4px 0 7px;
+  color: var(--ink);
+  font: 700 20px/1.35 Manrope, Arial, sans-serif;
+  letter-spacing: -.25px;
+}
+#set-allowed-products .section-head .muted {
+  max-width: 680px;
+  margin: 0;
+  font: 400 13px/1.65 Manrope, Arial, sans-serif;
+}
+#set-allowed-products-list { gap: 10px; }
+#set-allowed-products-list .item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 15px 17px;
+  border: 1px solid #eadfd8;
+  border-radius: 9px;
+  background: #fff;
+  box-shadow: 0 3px 12px rgba(65,43,32,.035);
+}
+#set-allowed-products-list .item-copy b {
+  display: block;
+  color: #40332d;
+  font: 700 15px/1.45 Manrope, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+#set-allowed-products-list .item-copy small {
+  display: block;
+  margin-top: 5px;
+  color: #88776e;
+  font: 500 12px/1.5 Manrope, Arial, sans-serif;
+}
+#set-allowed-products-list label.check {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #60483f;
+  font: 600 12px/1.4 Manrope, Arial, sans-serif;
+  white-space: nowrap;
+}
+#set-allowed-products-list label.check input {
+  width: 19px;
+  height: 19px;
+  min-height: 19px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--rose);
+}
+#set-allowed-products-message {
+  margin: 12px 0 0;
+  font: 500 12px/1.6 Manrope, Arial, sans-serif;
+}
+@media(max-width:600px) {
+  #set-allowed-products { padding: 15px 13px; }
+  #set-allowed-products .section-head h3 { font-size: 19px; line-height: 1.4; }
+  #set-allowed-products .section-head .muted { font-size: 12px; line-height: 1.65; }
+  #set-allowed-products-list { gap: 9px; }
+  #set-allowed-products-list .item {
+    align-items: flex-start;
+    gap: 10px;
+    padding: 13px 12px;
+    border-radius: 9px;
+  }
+  #set-allowed-products-list .item-copy b { font-size: 14px; line-height: 1.45; }
+  #set-allowed-products-list .item-copy small { font-size: 12px; }
+  #set-allowed-products-list label.check {
+    max-width: 122px;
+    white-space: normal;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+  #set-allowed-products-list label.check input { flex: 0 0 18px; width:18px; height:18px; }
+}
