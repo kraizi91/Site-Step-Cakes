@@ -382,3 +382,39 @@ header .cart-link{font-size:13px;padding:12px 16px}
   .order-bottom small{font-size:13px}
   footer>span,footer>a:not(.brand){font-size:13px}
 }
+
+
+/* Mobile/tablet layout correction: compact header and prevent horizontal overflow */
+@media(max-width:850px){
+  html,body{width:100%;max-width:100%;overflow-x:hidden}
+  header{height:68px;padding:0 16px;gap:8px;position:sticky}
+  header .brand{font-size:25px;gap:8px;white-space:nowrap}
+  header .brand span{font-size:15px;line-height:1.15}
+  header .brand small{font-size:8px;letter-spacing:1.25px}
+  header nav{display:none;position:absolute;top:100%;left:0;right:0;padding:10px 5% 16px;flex-direction:column;gap:0;background:#faf7f2;border-bottom:1px solid #e8ded7;box-shadow:0 14px 22px #29232118;z-index:10}
+  header.mobile-menu-open nav{display:flex}
+  header nav a{display:block;padding:13px 4px;border-bottom:1px solid #e8ded7;font-size:15px}
+  header .top-cta{display:none}
+  header .cart-link{margin:0 8px 0 auto;padding:9px 11px;font-size:11px;flex:0 0 auto}
+  header #menu{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border:1px solid #e4d6ce;border-radius:50%;background:transparent;color:#60483f;font-size:22px}
+  .hero{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:42px 7% 58px}
+  .hero-copy{min-width:0}
+  .hero h1{font-size:clamp(38px,7vw,54px);line-height:1.08;overflow-wrap:normal}
+  .hero p{font-size:clamp(14px,2.5vw,17px);line-height:1.8}
+  .hero-art{height:330px;margin-top:20px;min-width:0}
+  .hero-art img{width:min(78%,340px);height:300px}
+  .rating{display:flex;align-items:center;flex-wrap:wrap;gap:5px 7px;font-size:11px;line-height:1.6;margin-top:28px}
+  .rating-stars{color:var(--rose);letter-spacing:1px}
+  .rating-vk{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;color:#2787f5;vertical-align:middle}
+  .rating-vk svg{display:block;width:19px;height:19px;fill:currentColor}
+  .rating-divider{margin:0 2px;color:#b9aaa2}
+}
+@media(max-width:380px){
+  header{padding:0 10px;gap:6px}
+  header .brand{font-size:22px;gap:6px}
+  header .brand span{font-size:13px}
+  header .brand small{font-size:7px;letter-spacing:1px}
+  header .cart-link{font-size:10px;padding:8px 9px;margin-right:5px}
+  header #menu{width:38px;height:38px;flex-basis:38px}
+  .hero{padding-left:6%;padding-right:6%}
+}
