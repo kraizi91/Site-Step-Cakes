@@ -17,6 +17,7 @@ const fallbackAssets={
 };
 function setText(id,value){$(id).textContent=value;}
 function money(value){return Number(value||0).toLocaleString('ru-RU')+' ₽';}
+function minimumPerFlavor(){return product.name==='Пирожное «Картошка»'?4:1;}
 
 async function loadProduct(){
   const {data,error}=await db.from('products')
@@ -81,7 +82,7 @@ function renderOptions(){
       const custom=document.createElement('option');custom.value='custom';custom.textContent='Произвольное количество';packSelect.append(custom);
       productTypePackSizes.forEach(pack=>{const opt=document.createElement('option');opt.value=String(pack.quantity);opt.textContent=pack.label||('Набор '+pack.quantity+' шт.');packSelect.append(opt);});
       const customTotal=document.createElement('input');customTotal.type='number';customTotal.min='1';customTotal.step='1';customTotal.placeholder='Сколько всего штук?';customTotal.className='flavor-custom-total';
-      const minimumNote=document.createElement('p');minimumNote.className='flavor-minimum-note';minimumNote.textContent='Минимум 4 штуки каждого выбранного вкуса. Можно выбрать несколько вкусов.';
+      const minimumNote=document.createElement('p');minimumNote.className='flavor-minimum-note';minimumNote.textContent='Минимум '+minimumPerFlavor()+' шт. каждого выбранного вкуса. Можно выбрать несколько вкусов.';
       const total=document.createElement('div');total.className='flavor-total';total.textContent='Выбрано: 0 шт.';
       const quantityInputs=[];
       group.option_values.forEach(value=>{
@@ -90,13 +91,15 @@ function renderOptions(){
         const name=document.createElement('span');name.textContent=value.name;copy.append(name);
         if(Number(value.price_delta)>0){const surcharge=document.createElement('small');surcharge.className='flavor-surcharge';surcharge.textContent='Надбавка: +'+money(value.price_delta)+' / шт.';copy.append(surcharge);}
         const input=document.createElement('input');input.type='number';input.min='0';input.step='1';input.value='0';input.inputMode='numeric';input.setAttribute('aria-label','Количество: '+value.name);
-        input.addEventListener('input',()=>{
+        const syncQuantity=()=>{
           const quantities={};quantityInputs.forEach(item=>{quantities[item.id]=Math.max(0,Number(item.input.value)||0);});
           const sum=Object.values(quantities).reduce((a,b)=>a+b,0);
           optionState[group.id]={quantities,pack:packSelect.value,customTotal:Number(customTotal.value)||0};
           total.textContent='Выбрано: '+sum+' шт.'+(packSelect.value!=='custom'?' из '+packSelect.value:'');
           updateSummary();
-        });
+        };
+        input.addEventListener('input',syncQuantity);
+        input.addEventListener('change',syncQuantity);
         quantityInputs.push({id:value.id,input,name:value.name});
         row.append(copy,input);packWrap.append(row);
       });
@@ -218,11 +221,12 @@ function validateOptions(){
       const quantities=Object.values(value?.quantities||{}).map(Number);
       const sum=quantities.reduce((a,b)=>a+(Number.isFinite(b)?b:0),0);
       const hasInvalidQuantity=quantities.some(qty=>!Number.isInteger(qty)||qty<0);
-      const hasTooSmallFlavor=quantities.some(qty=>qty>0&&qty<4);
+      const minPerFlavor=minimumPerFlavor();
+      const hasTooSmallFlavor=quantities.some(qty=>qty>0&&qty<minPerFlavor);
       const customTotal=Number(value?.customTotal);
-      valid=sum>0&&!hasInvalidQuantity&&!hasTooSmallFlavor&&(value.pack==='custom'?Number.isInteger(customTotal)&&customTotal>=4&&sum===customTotal:sum===Number(value.pack));
+      valid=sum>0&&!hasInvalidQuantity&&!hasTooSmallFlavor&&(value.pack==='custom'?Number.isInteger(customTotal)&&customTotal>=minPerFlavor&&sum===customTotal:sum===Number(value.pack));
       if(hasInvalidQuantity){alert('Количество должно быть целым числом.');return false;}
-      if(sum>0&&hasTooSmallFlavor){alert('Минимальное количество каждого выбранного вкуса — 4 штуки.');return false;}
+      if(sum>0&&hasTooSmallFlavor){alert('Минимальное количество каждого выбранного вкуса — '+minPerFlavor+' шт.');return false;}
     }else valid=Array.isArray(value)?value.length>0:String(value||'').trim().length>0;
     if(!valid){const field=$('option-'+group.id);if(field){field.focus();field.reportValidity();}else alert('Выберите обязательный параметр: '+group.name);return false;}
   }
