@@ -75,7 +75,22 @@
             <div><span class="eyebrow">НАСТРОЙКА КАТЕГОРИИ</span><h3 id="option-category-title">Категория</h3></div>
           </div>
           <div id="product-type-list-wrap" hidden><div class="section-head"><div><h3>Виды изделий</h3><p class="muted">У каждого вида свои характеристики.</p></div><button id="new-product-type" class="primary compact" type="button">+ Добавить вид</button></div><div id="product-type-list" class="item-list"></div></div>
-          <div id="product-type-group-wrap" hidden><div class="option-editor-head"><button id="option-back-types" class="secondary" type="button">← Все виды</button><div><span class="eyebrow">ХАРАКТЕРИСТИКИ ВИДА</span><h3 id="product-type-title"></h3></div></div></div>
+          <div id="product-type-group-wrap" hidden><div class="option-editor-head"><button id="option-back-types" class="secondary" type="button">← Все виды</button><div><span class="eyebrow">ХАРАКТЕРИСТИКИ ВИДА</span><h3 id="product-type-title"></h3></div></div>
+            <section id="pack-size-manager" class="pack-manager">
+              <div class="section-head"><div><span class="eyebrow">НАБОРЫ И КОЛИЧЕСТВО</span><h3>Размеры наборов</h3><p class="muted">Настройте фиксированные наборы для этого вида изделия.</p></div></div>
+              <div id="pack-size-list" class="pack-size-list"><p class="muted">Загружаем наборы…</p></div>
+              <form id="pack-size-form" class="editor pack-size-form">
+                <h4 id="pack-size-form-title">Добавить набор</h4>
+                <input id="pack-size-id" type="hidden">
+                <div class="form-grid">
+                  <label>Количество, шт.<input id="pack-size-quantity" type="number" min="1" step="1" required placeholder="Например, 4"></label>
+                  <label>Подпись для покупателя<input id="pack-size-label" required maxlength="60" placeholder="Например, Набор 4 шт."></label>
+                  <label>Надбавка к набору, ₽<input id="pack-size-price" type="number" min="0" step="1" value="0" required></label>
+                </div>
+                <div class="actions"><button class="primary compact" type="submit">Сохранить набор</button><button id="cancel-pack-size" class="secondary" type="button" hidden>Отмена</button></div>
+                <p id="pack-size-message" class="message" role="status"></p>
+              </form>
+            </section></div>
           <div id="category-group-wrap"><div id="option-group-list" class="item-list"></div><button id="new-option-group" class="primary compact option-add-group" type="button">+ Добавить характеристику</button>
           <form id="option-group-form" class="editor option-inline-form" hidden>
             <h3>Новая характеристика</h3>
@@ -141,6 +156,6 @@
       });
     });
   </script>
-  <script type="module" src="admin.js?v=23"></script>
+  <script type="module" src="admin.js?v=24"></script>
 </body>
 </html>
