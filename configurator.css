@@ -213,3 +213,39 @@ body.config-page{margin:0;padding:0;width:100%;min-width:320px;overflow-x:hidden
 .set-builder .config-form>.config-section:first-child{padding-top:0}
 @media(max-width:600px){.set-product-card{grid-template-columns:68px minmax(0,1fr);gap:10px;padding:10px}.set-product-card>img{width:68px;height:68px}.set-product-info h4{font-size:12px}.set-product-options{padding:10px 0;grid-column:1/-1}}
 .cart-layout{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(270px,.8fr);gap:24px;align-items:start}.cart-items{display:grid;gap:12px}.cart-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:18px;border:1px solid #eee3dc;border-radius:10px;background:#fff}.cart-item-copy h3{margin:0 0 5px;font:700 16px Manrope,Arial,sans-serif}.cart-item-copy p{margin:5px 0;color:#897b73;font-size:12px}.cart-item-copy ul{margin:10px 0;padding-left:19px;color:#554740;font-size:12px;line-height:1.7}.cart-item>b{white-space:nowrap}.cart-remove{grid-column:1/-1;justify-self:start;border:1px solid #ead8d5;border-radius:6px;padding:8px 12px;background:#fff;color:#a45e68;font:700 11px Manrope;cursor:pointer}.cart-note{font-style:italic}.cart-main .config-summary{position:sticky;top:105px}@media(max-width:800px){.cart-layout{grid-template-columns:1fr}.cart-main .config-summary{position:static;order:2}.cart-item{padding:14px}.cart-item-copy h3{font-size:14px}}
+
+/* Shared site header: identical navigation across homepage, configurator, set builder and cart */
+.config-page header.site-header{height:94px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;gap:26px;position:sticky;top:0;z-index:20;background:rgba(250,247,243,.96);border-bottom:1px solid #eee4dd;backdrop-filter:blur(14px)}
+.config-page header.site-header .brand{display:flex;align-items:center;gap:12px;color:#9b5c6b;font:italic 36px 'Playfair Display',serif;white-space:nowrap}
+.config-page header.site-header .brand span{font:800 21px Manrope,Arial,sans-serif;color:#302824}
+.config-page header.site-header .brand small{display:block;margin-top:3px;font-size:11px;letter-spacing:1.7px;text-transform:uppercase;color:#9c8d85}
+.config-page header.site-header .site-nav{display:flex;align-items:center;gap:clamp(22px,3vw,48px);margin-left:auto}
+.config-page header.site-header .site-nav a{color:#655d58;font-size:19px;font-weight:800;text-decoration:none;white-space:nowrap}
+.config-page header.site-header .site-nav a:hover{color:#a45e70}
+.config-page header.site-header .cart-link{display:inline-flex;align-items:center;justify-content:center;padding:14px 20px;border:1px solid #d9c8c0;border-radius:3px;color:#705d56;font-size:16px;font-weight:800;text-decoration:none;white-space:nowrap}
+.config-page header.site-header .top-cta{display:inline-flex;align-items:center;justify-content:center;margin:0;padding:17px 29px;background:#302824;color:#fff;border-radius:2px;font-size:17px;font-weight:800;text-decoration:none;white-space:nowrap}
+.config-page header.site-header #menu{display:none}
+@media(max-width:1050px){
+ .config-page header.site-header{padding:0 3%;gap:16px}
+ .config-page header.site-header .brand{font-size:30px}
+ .config-page header.site-header .brand span{font-size:17px}
+ .config-page header.site-header .brand small{font-size:9px}
+ .config-page header.site-header .site-nav{gap:17px}
+ .config-page header.site-header .site-nav a{font-size:14px}
+ .config-page header.site-header .cart-link{font-size:13px;padding:11px 13px}
+ .config-page header.site-header .top-cta{font-size:13px;padding:13px 17px}
+}
+@media(max-width:700px){
+ .config-page header.site-header{height:auto;min-height:70px;padding:10px 15px;display:flex;flex-wrap:wrap;gap:10px 12px;position:relative}
+ .config-page header.site-header .brand{font-size:26px;gap:9px}
+ .config-page header.site-header .brand span{font-size:15px}
+ .config-page header.site-header .brand small{font-size:8px;letter-spacing:1.5px}
+ .config-page header.site-header .site-nav{order:3;flex:1 0 100%;display:flex;justify-content:space-between;gap:8px;padding:9px 0 2px;border-top:1px solid #eee4dd}
+ .config-page header.site-header .site-nav a{font-size:11px}
+ .config-page header.site-header .cart-link{margin-left:auto;padding:9px 11px;font-size:11px}
+ .config-page header.site-header .top-cta{display:none}
+}
+@media(max-width:360px){
+ .config-page header.site-header .brand span{font-size:13px}
+ .config-page header.site-header .site-nav a{font-size:10px}
+}
