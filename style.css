@@ -325,3 +325,60 @@ header .cart-link{font-size:13px;padding:12px 16px}
   footer{padding:32px 6%}
   footer>span,footer>a:not(.brand){font-size:12px}
 }
+
+
+/* Second desktop typography scale-up */
+@media(min-width:1100px){
+  header{height:94px}
+  .brand{font-size:36px}
+  .brand span{font-size:21px}
+  .brand small{font-size:11px;letter-spacing:1.7px}
+  header nav{gap:48px}
+  header nav a{font-size:19px}
+  header .top-cta{font-size:17px;padding:17px 29px}
+  header .cart-link{font-size:16px;padding:14px 20px}
+  .hero{min-height:735px;padding-top:70px;padding-bottom:85px;column-gap:60px}
+  .eyebrow,section>small,.catalog small,.custom small{font-size:13px}
+  .hero h1{font-size:clamp(82px,6.2vw,98px);line-height:1.02;margin:30px 0}
+  .hero p,.intro p,.catalog-head p,.custom p{font-size:18px;line-height:1.8;max-width:570px}
+  .hero .btn,.btn{font-size:16px;padding:20px 34px}
+  .rating{font-size:14px}
+  .hero-art{height:520px}
+  .hero-art img{height:500px;width:min(500px,96%)}
+  .sticker{font-size:17px;padding:22px 27px}
+  .sticker b{font-size:23px}
+  .hero-foot{font-size:12px}
+  .seasonal-heading small{font-size:13px}
+  .seasonal-heading h2{font-size:66px}
+  .seasonal-heading p{font-size:17px}
+  .seasonal-slide{flex-basis:min(820px,80vw)}
+  .seasonal-art{height:490px}
+  .seasonal-illustration{font-size:88px}
+  .seasonal-main{font-size:62px}
+  .seasonal-brand{font-size:10px}
+  .seasonal-caption{padding:27px 32px 30px}
+  .seasonal-caption>span{font-size:11px}
+  .seasonal-caption h3{font-size:33px}
+  .seasonal-caption p{font-size:16px;line-height:1.75}
+  .seasonal-price{font-size:23px;padding:16px 22px}
+  .seasonal-hint{font-size:11px}
+  .intro{padding-top:92px;padding-bottom:92px;gap:60px}
+  .intro h2,.catalog h2,.custom h2,.order h2{font-size:66px}
+  .hand{font-size:33px}
+  .catalog{padding-top:95px;padding-bottom:95px}
+  .filters button{font-size:15px;padding:13px 22px}
+  .grid{gap:38px 28px}
+  .product h3{font-size:26px}
+  .product p{font-size:15px;line-height:1.7;min-height:52px}
+  .product strong{font-size:19px}
+  .product button,.product-order{font-size:15px;padding:16px}
+  .note{font-size:13px}
+  .custom img{height:540px}
+  .custom>div{padding:70px 10%}
+  .steps b{font-size:32px}
+  .steps h3{font-size:28px}
+  .steps p{font-size:15px}
+  .order-bottom{font-size:16px}
+  .order-bottom small{font-size:13px}
+  footer>span,footer>a:not(.brand){font-size:13px}
+}
