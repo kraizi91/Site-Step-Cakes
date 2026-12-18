@@ -231,3 +231,8 @@ body.gallery-open{overflow:hidden}
   .seasonal-caption p{font-size:10px;line-height:1.6}
   .seasonal-price{max-width:138px;padding:10px 12px;font-size:16px;border-radius:10px}
 }
+
+/* Always-visible basket entry point, including mobile catalog */
+.cart-link{display:inline-flex;align-items:center;gap:6px;margin-left:12px;padding:10px 14px;border:1px solid #e4d6ce;border-radius:30px;color:#60483f;font:800 11px Manrope,Arial,sans-serif;white-space:nowrap}
+.cart-link:hover{background:#fff}
+@media(max-width:600px){header .cart-link{display:inline-flex;margin-left:auto;margin-right:10px;padding:9px 11px;font-size:10px}header .top-cta{display:none}}
