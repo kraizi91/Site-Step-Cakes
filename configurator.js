@@ -172,16 +172,33 @@ function selectedOptions(){
   });
   return result;
 }
+function configuredQuantity(){
+  const group=optionGroups.find(item=>item.input_type==='flavor_quantity');
+  if(!group)return 1;
+  const state=optionState[group.id];
+  return Object.values(state?.quantities||{}).reduce((sum,value)=>sum+Math.max(0,Number(value)||0),0);
+}
+function calculateOrderTotal(chosen=selectedOptions()){
+  const quantity=configuredQuantity();
+  const hasQuantityGroup=optionGroups.some(group=>group.input_type==='flavor_quantity');
+  const base=product.price*(hasQuantityGroup?quantity:1);
+  const extras=chosen.reduce((sum,item)=>sum+(Number(item.price_delta)||0),0);
+  return base+extras;
+}
 function updateSummary(){
   const chosen=selectedOptions();
+  const quantity=configuredQuantity();
   const rows=[['Изделие',product.name],...chosen.map(x=>[x.group,x.value])];
+  if(optionGroups.some(group=>group.input_type==='flavor_quantity')&&quantity>0){
+    rows.splice(1,0,['Базовая стоимость',money(product.price)+' × '+quantity+' шт.']);
+  }
   $('summary-content').replaceChildren();
   rows.forEach(([label,value])=>{
     const row=document.createElement('div');row.className='summary-row';
     const a=document.createElement('span');a.textContent=label;const b=document.createElement('b');b.textContent=value;row.append(a,b);$('summary-content').append(row);
   });
-  const total=product.price+chosen.reduce((sum,x)=>sum+(Number(x.price_delta)||0),0);
-  setText('summary-price','от '+money(total));
+  const total=calculateOrderTotal(chosen);
+  setText('summary-price',money(total));
 }
 function validateOptions(){
   for(const group of optionGroups){
@@ -230,7 +247,7 @@ $('send-order').addEventListener('click',async()=>{
   if(!validateOptions())return;
   const btn=$('send-order'),status=$('form-status');
   const chosen=selectedOptions();
-  const basePrice=product.price+chosen.reduce((sum,x)=>sum+(Number(x.price_delta)||0),0);
+  const basePrice=calculateOrderTotal(chosen);
   btn.disabled=true;btn.textContent='Отправляем заявку…';status.textContent='Пожалуйста, подождите. Не закрывайте страницу.';
   const fields={
     _subject:'Новая заявка Step Cakes — '+product.name,_template:'table',_honey:'',
