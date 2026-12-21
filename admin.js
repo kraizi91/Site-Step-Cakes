@@ -1,10 +1,5 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { createAdminClient } from './admin-api.js';
 
-// Укажите публичные URL и anon/publishable key своего проекта Supabase.
-// Service role key НИКОГДА не размещайте в браузере или GitHub.
-const SUPABASE_URL = 'https://bcjbfvbolpmyxgzavfte.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM';
-const configured = !SUPABASE_URL.startsWith('YOUR_') && !SUPABASE_ANON_KEY.startsWith('YOUR_');
 const $ = (id) => document.getElementById(id);
 const loginView = $('login-view');
 const dashboard = $('dashboard');
@@ -88,12 +83,7 @@ function showDashboard(user) { loginView.hidden = true; dashboard.hidden = false
 
 
 async function verifyAdmin(user) {
-  const { data, error } = await supabase.from('admin_users').select('id').eq('id', user.id).maybeSingle();
-  if (error || !data) {
-    await supabase.auth.signOut();
-    showLogin('У этого аккаунта нет прав администратора.');
-    return false;
-  }
+  if (!user?.id) { showLogin('Не удалось подтвердить права администратора.'); return false; }
   showDashboard(user);
   await Promise.all([loadCategories(), loadProducts(), loadSlides()]);
   return true;
@@ -104,7 +94,6 @@ async function checkSession() {
 }
 $('login-form').addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!supabase) return;
   const button = event.currentTarget.querySelector('button');
   button.disabled = true; message('login-message', 'Проверяем доступ…');
   const { data, error } = await supabase.auth.signInWithPassword({ email: $('email').value.trim(), password: $('password').value });
@@ -792,19 +781,10 @@ $('option-group-form').addEventListener('submit',async event=>{
   message('option-group-message','Характеристика добавлена. Теперь добавьте её варианты.');
   await loadOptionGroups(selectedOptionCategoryId);
 });
-// Запускаем Supabase только после регистрации всех обработчиков форм.
-// Иначе медленная проверка сохранённой сессии может оставить формы без submit-handler,
-// из-за чего браузер отправит форму обычным способом и перезагрузит страницу.
+// Подключаем админ-панель к API на VPS.
 async function initializeAdmin() {
-  if (!configured) {
-    showLogin('Панель подготовлена. Для включения доступа сначала подключите проект Supabase по инструкции в README.');
-    $('login-form').querySelector('button').disabled = true;
-    return;
-  }
   try {
-    supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
-    });
+    supabase = createAdminClient();
     supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user) void verifyAdmin(session.user);
       else showLogin();
@@ -812,7 +792,7 @@ async function initializeAdmin() {
     await checkSession();
   } catch (error) {
     console.error('Step Cakes admin initialization:', error);
-    showLogin('Не удалось проверить вход. Обновите страницу и попробуйте ещё раз.');
+    showLogin('Не удалось подключиться к серверу. Обновите страницу и попробуйте ещё раз.');
   }
 }
 void initializeAdmin();
