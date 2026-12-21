@@ -1,5 +1,3 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-const db=createClient('https://bcjbfvbolpmyxgzavfte.supabase.co','sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM');
 const $=id=>document.getElementById(id);
 const money=n=>Number(n||0).toLocaleString('ru-RU')+' ₽';
 let products=[], selected=new Map();
@@ -7,14 +5,11 @@ let products=[], selected=new Map();
 function categoryName(p,cats){return cats.find(c=>c.id===p.category_id)?.name||p.category||''}
 function displayProductName(name){return String(name||'').replace(/бенто/gi,'мини');}
 async function loadCatalog(){
- const [{data:cats,error:ce},{data:rows,error:pe},{data:allowed,error:ae}]=await Promise.all([
-  db.from('product_categories').select('id,name,slug').eq('active',true),
-  db.from('products').select('id,name,price,category,category_id,product_type_id,product_images(image_url,sort_order)').eq('active',true).order('sort_order').order('created_at'),
-  db.from('set_builder_allowed_products').select('product_id').eq('active',true)
- ]);
- if(ce)throw ce;if(pe)throw pe;if(ae)throw ae;
- const allowedIds=new Set((allowed||[]).map(x=>x.product_id));
- products=(rows||[]).filter(p=>allowedIds.has(p.id) && !['Наборы','sets','Набор бенто + капкейки'].includes(categoryName(p,cats)) && !/^набор/i.test(p.name));
+ const response=await fetch('https://api.stepcakes.ru/api/set-builder-products');
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Ошибка загрузки каталога');
+ const cats=data.categories||[],rows=data.products||[];
+ products=rows.filter(p=>!['Наборы','sets','Набор бенто + капкейки'].includes(categoryName(p,cats)) && !/^набор/i.test(p.name));
  if(!products.length){$('set-products').textContent='Сейчас нет доступных изделий для конструктора.';return}
  $('set-products').replaceChildren();
  for(const p of products){
@@ -41,22 +36,11 @@ async function loadCatalog(){
  }
 }
 async function loadProductConfig(p){
- let links=[],packs=[];
- if(p.product_type_id){
-  const [linkResult,packResult]=await Promise.all([
-   db.from('product_type_option_groups').select('group_id,sort_order,required_override').eq('product_type_id',p.product_type_id).order('sort_order'),
-   db.from('product_type_pack_sizes').select('quantity,label,price_delta,active,sort_order').eq('product_type_id',p.product_type_id).eq('active',true).order('sort_order')
-  ]);
-  if(linkResult.error)throw linkResult.error;if(packResult.error)throw packResult.error;
-  links=linkResult.data||[];packs=packResult.data||[];
- }else if(p.category_id){
-  const {data,error}=await db.from('category_option_groups').select('group_id,sort_order,required_override').eq('category_id',p.category_id).order('sort_order');if(error)throw error;links=data||[];
- }
- let groups=[];
- if(links.length){const {data,error}=await db.from('option_groups').select('id,name,description,input_type,required,sort_order,option_values(id,name,description,price_delta,sort_order,active)').in('id',links.map(x=>x.group_id)).eq('active',true).order('sort_order');if(error)throw error;
-  groups=(data||[]).map(g=>({...g,required:links.find(x=>x.group_id===g.id)?.required_override??g.required,option_values:(g.option_values||[]).filter(v=>v.active).sort((a,b)=>a.sort_order-b.sort_order)})).sort((a,b)=>a.sort_order-b.sort_order);
- }
- return {product:p,groups,packs,state:{}};
+ const response=await fetch('https://api.stepcakes.ru/api/configurator?product='+encodeURIComponent(p.name));
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||'Ошибка загрузки характеристик');
+ const groups=(data.option_groups||[]).map(g=>({...g,option_values:(g.option_values||[]).filter(v=>v.active!==false).sort((a,b)=>a.sort_order-b.sort_order)}));
+ return {product:p,groups,packs:data.product_type_pack_sizes||[],state:{}};
 }
 function renderProductOptions(item,root){
  root.replaceChildren();
