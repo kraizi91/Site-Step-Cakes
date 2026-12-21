@@ -72,7 +72,7 @@ function createAdminClient() {
     auth,from(table){return new Query(table);},
     storage:{from(bucket){return {
       async upload(path,file){
-        const kind=path.startsWith('slides/')?'slides':'products',form=new FormData();form.append('image',file);
+        const kind=path.startsWith('slides/')?'slides':'products',form=new FormData();form.append('file',file);
         const result=await request('/api/admin/upload/'+kind,{method:'POST',body:form});
         if(result.error)return {data:null,error:result.error};
         uploadedUrls.set(path,result.data.image_url);return {data:{path},error:null};
