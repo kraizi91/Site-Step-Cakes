@@ -259,30 +259,17 @@ function setupSeasonalSlider() {
 }
 setupSeasonalSlider();
 
-// Публичный праздничный слайдер: загружаем активные карточки из Supabase.
+// Публичный праздничный слайдер: загружаем данные с нашего API.
 async function loadPublicSeasonalSlides() {
   const track = document.querySelector('.seasonal-track');
   if (!track) return;
   const signalSeasonalReady = () => window.dispatchEvent(new Event('stepcakes:seasonal-ready'));
 
   try {
-    // Получаем слайды напрямую через REST API, не загружая Supabase JS SDK.
-    // Это убирает дополнительный сетевой запрос к esm.sh перед запросом слайдов.
-    const response = await fetch(
-      'https://bcjbfvbolpmyxgzavfte.supabase.co/rest/v1/seasonal_slides?select=title,subtitle,image_url,sort_order,price_label&active=eq.true&order=sort_order.asc,created_at.asc',
-      {
-        headers: {
-          apikey: 'sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM',
-          Authorization: 'Bearer sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM'
-        },
-        cache: 'no-store'
-      }
-    );
-    if (!response.ok) {
-      console.error('Step Cakes: не удалось загрузить праздничные слайды:', response.status);
-      signalSeasonalReady();
-      return;
-    }
+    const response = await fetch('https://api.stepcakes.ru/api/seasonal-slides', {
+      cache: 'no-store'
+    });
+    if (!response.ok) throw new Error('HTTP ' + response.status);
     const data = await response.json();
     if (!Array.isArray(data) || data.length === 0) {
       signalSeasonalReady();
@@ -300,29 +287,17 @@ async function loadPublicSeasonalSlides() {
       if (slide.image_url) {
         const img = document.createElement('img');
         img.className = 'seasonal-admin-photo';
-        const originalUrl = slide.image_url;
-        // Для праздничных слайдов используем исходный публичный URL:
-        // админ-панель уже проверяет его доступность, а промежуточный
-        // image-transformation запрос на мобильных устройствах давал задержку.
         img.alt = slide.title || 'Праздничный слайд Step Cakes';
         img.loading = slideIndex === 0 ? 'eager' : 'lazy';
         img.fetchPriority = slideIndex === 0 ? 'high' : 'low';
         img.decoding = 'async';
         img.addEventListener('load', async () => {
           if (slideIndex !== 0) return;
-          // load означает получение файла, но не гарантирует, что браузер
-          // уже декодировал изображение и успел нарисовать его на экране.
           try {
             if (typeof img.decode === 'function') await img.decode();
-          } catch (_) {
-            // Если decode отклонён, продолжаем после двух кадров отрисовки.
-          }
+          } catch (_) {}
           requestAnimationFrame(() => {
-            requestAnimationFrame(() => {
-              // Небольшой запас после фактической отрисовки убирает
-              // заметный пользователю короткий пустой кадр.
-              window.setTimeout(signalSeasonalReady, 120);
-            });
+            requestAnimationFrame(() => window.setTimeout(signalSeasonalReady, 120));
           });
         }, { once: true });
         img.addEventListener('error', () => {
@@ -330,7 +305,7 @@ async function loadPublicSeasonalSlides() {
           img.alt = 'Изображение временно недоступно';
           if (slideIndex === 0) signalSeasonalReady();
         }, { once: true });
-        img.src = originalUrl;
+        img.src = slide.image_url;
         img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;';
         art.append(img);
       } else {
@@ -377,12 +352,12 @@ async function loadPublicSeasonalSlides() {
     const hint = document.querySelector('.seasonal-hint');
     if (hint) hint.textContent = 'Листайте в сторону, чтобы увидеть все новогодние слайды ✳';
   } catch (error) {
-    console.error('Step Cakes: ошибка подключения праздничного слайдера:', error);
+    console.error('Step Cakes: ошибка загрузки праздничных слайдов с API:', error);
     signalSeasonalReady();
   }
 }
 
-// Не запускаем сетевые запросы к Supabase до первого отображения страницы.
+// Не запускаем сетевые запросы до первого отображения страницы.
 function runWhenIdle(task) {
   if ('requestIdleCallback' in window) {
     window.requestIdleCallback(task, { timeout: 2200 });
@@ -393,34 +368,63 @@ function runWhenIdle(task) {
 loadPublicSeasonalSlides();
 
 
-// Динамический каталог из Supabase. При недоступности БД остаётся резервный каталог.
-async function loadDynamicCatalog(){
-  try{
-    const {createClient}=await import('https://esm.sh/@supabase/supabase-js@2');
-    const db=createClient('https://bcjbfvbolpmyxgzavfte.supabase.co','sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM');
-    const [{data:categories,error:categoryError},{data:products,error:productError}]=await Promise.all([
-      db.from('product_categories').select('id,name,slug,sort_order').eq('active',true).order('sort_order'),
-      db.from('products').select('id,name,price,category,category_id,description,sort_order,product_images(image_url,sort_order)').eq('active',true).order('sort_order').order('created_at')
-    ]);
-    if(categoryError)throw categoryError;
-    if(productError)throw productError;
-    if(!products?.length)return;
-    const fallbackByName=new Map(fallbackItems.map(item=>[item[0],item]));
-    const categoryById=new Map((categories||[]).map(c=>[c.id,c]));
-    items=products.map(p=>{
-      const fallback=fallbackByName.get(p.name);
-      const photos=(p.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url);
-      const category=categoryById.get(p.category_id)?.slug||p.category||fallback?.[2]||'other';
-      return [p.name,Number(p.price)||0,category,p.description||fallback?.[3]||'',fallback?.[4]||'cake',photos.length?photos:(fallback?.[5]||null)];
+// Динамический каталог с нашего API. При недоступности остаётся резервный каталог.
+async function loadDynamicCatalog() {
+  try {
+    const response = await fetch('https://api.stepcakes.ru/api/catalog', {
+      cache: 'no-store'
     });
-    const filters=document.querySelector('.filters');
+    if (!response.ok) throw new Error('HTTP ' + response.status);
+
+    const { categories = [], products = [] } = await response.json();
+    if (!products.length) return;
+
+    const fallbackByName = new Map(fallbackItems.map(item => [item[0], item]));
+    const categoryById = new Map(categories.map(category => [category.id, category]));
+
+    items = products.map(product => {
+      const fallback = fallbackByName.get(product.name);
+      const photos = (product.product_images || [])
+        .slice()
+        .sort((a, b) => a.sort_order - b.sort_order)
+        .map(photo => photo.image_url);
+      const category = categoryById.get(product.category_id)?.slug
+        || product.category
+        || fallback?.[2]
+        || 'other';
+
+      return [
+        product.name,
+        Number(product.price) || 0,
+        category,
+        product.description || fallback?.[3] || '',
+        fallback?.[4] || 'cake',
+        photos.length ? photos : (fallback?.[5] || null)
+      ];
+    });
+
+    const filters = document.querySelector('.filters');
     filters.replaceChildren();
-    const all=document.createElement('button');all.type='button';all.className='active';all.dataset.filter='all';all.textContent='Всё сладкое';filters.append(all);
-    (categories||[]).forEach(category=>{
-      if(!items.some(item=>item[2]===category.slug))return;
-      const button=document.createElement('button');button.type='button';button.dataset.filter=category.slug;button.textContent=category.name;filters.append(button);
+
+    const all = document.createElement('button');
+    all.type = 'button';
+    all.className = 'active';
+    all.dataset.filter = 'all';
+    all.textContent = 'Всё сладкое';
+    filters.append(all);
+
+    categories.forEach(category => {
+      if (!items.some(item => item[2] === category.slug)) return;
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.dataset.filter = category.slug;
+      button.textContent = category.name;
+      filters.append(button);
     });
+
     render('all');
-  }catch(error){console.error('Step Cakes: динамический каталог недоступен, используем резервные данные.',error);}
+  } catch (error) {
+    console.error('Step Cakes: динамический каталог недоступен, используем резервные данные.', error);
+  }
 }
 runWhenIdle(loadDynamicCatalog);
