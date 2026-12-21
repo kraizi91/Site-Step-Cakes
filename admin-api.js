@@ -56,7 +56,7 @@ function createAdminClient() {
       const result=await request('/api/auth/login',{method:'POST',body:JSON.stringify({email,password})});
       if(result.error)return {data:{user:null,session:null},error:result.error};
       const token=result.data.token;localStorage.setItem(TOKEN_KEY,token);
-      const user=result.data.user,session={access_token:token,user};
+      const user=result.data.user||result.data.admin,session={access_token:token,user};
       listeners.forEach(fn=>fn('SIGNED_IN',session));return {data:{user,session},error:null};
     },
     async getSession() {
