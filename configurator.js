@@ -1,8 +1,3 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-
-const SUPABASE_URL='https://bcjbfvbolpmyxgzavfte.supabase.co';
-const SUPABASE_KEY='sb_publishable_TcE0S-liR9csIr4-tKJ0fg_iLIeeTwM';
-const db=createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 const requestedName=params.get('product')||'';
@@ -20,13 +15,15 @@ function displayProductName(name){return String(name||'').replace(/бенто/gi
 function money(value){return Number(value||0).toLocaleString('ru-RU')+' ₽';}
 function minimumPerFlavor(){return product.name==='Пирожное «Картошка»'?4:1;}
 
+let configuratorData=null;
 async function loadProduct(){
-  const {data,error}=await db.from('products')
-    .select('id,name,price,category,category_id,product_type_id,product_images(image_url,sort_order)')
-    .eq('name',requestedName).eq('active',true).maybeSingle();
-  if(error)throw error;
-  if(!data)throw new Error('Изделие не найдено в активном каталоге');
-  product={id:data.id,name:data.name,category_id:data.category_id,product_type_id:data.product_type_id||null,price:Number(data.price)||0,images:(data.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url)};
+  const response=await fetch('https://api.stepcakes.ru/api/configurator?product='+encodeURIComponent(requestedName));
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||'Не удалось загрузить изделие');
+  if(!data.product)throw new Error('Изделие не найдено в активном каталоге');
+  configuratorData=data;
+  const item=data.product;
+  product={id:item.id,name:item.name,category_id:item.category_id,product_type_id:item.product_type_id||null,price:Number(item.price)||0,images:(item.product_images||[]).sort((a,b)=>a.sort_order-b.sort_order).map(x=>x.image_url)};
   setText('config-name',displayProductName(product.name));
   setText('config-price',money(product.price));
   const image=$('config-image');
@@ -44,33 +41,12 @@ async function loadProduct(){
   image.alt=displayProductName(product.name);
 }
 async function loadOptions(){
-  if(!product.id||!product.category_id)return;
-  let links=[];
-  if(product.product_type_id){
-    const [linkResult,packResult]=await Promise.all([
-      db.from('product_type_option_groups').select('group_id,sort_order,required_override').eq('product_type_id',product.product_type_id).order('sort_order'),
-      db.from('product_type_pack_sizes').select('id,quantity,label,price_delta,active,sort_order').eq('product_type_id',product.product_type_id).eq('active',true).order('sort_order')
-    ]);
-    if(linkResult.error)throw linkResult.error;
-    if(packResult.error)throw packResult.error;
-    links=linkResult.data||[];
-    productTypePackSizes=packResult.data||[];
-  }else{
-    const {data,error}=await db.from('category_option_groups')
-      .select('group_id,sort_order,required_override').eq('category_id',product.category_id).order('sort_order');
-    if(error)throw error;
-    links=data||[];
-  }
-  if(!links.length)return;
-  const ids=links.map(x=>x.group_id);
-  const {data:groups,error:groupError}=await db.from('option_groups')
-    .select('id,name,description,input_type,required,sort_order,option_values(id,name,description,price_delta,sort_order,active)')
-    .in('id',ids).eq('active',true).order('sort_order');
-  if(groupError)throw groupError;
-  optionGroups=(groups||[]).map(group=>{
-    const link=links.find(x=>x.group_id===group.id);
-    return {...group,categorySortOrder:link?.sort_order??0,required:link?.required_override??group.required,option_values:(group.option_values||[]).filter(v=>v.active).sort((a,b)=>a.sort_order-b.sort_order)};
-  }).sort((a,b)=>a.categorySortOrder-b.categorySortOrder);
+  if(!configuratorData)return;
+  optionGroups=(configuratorData.option_groups||[]).map(group=>({
+    ...group,
+    option_values:(group.option_values||[]).filter(value=>value.active!==false).sort((a,b)=>a.sort_order-b.sort_order)
+  }));
+  productTypePackSizes=configuratorData.product_type_pack_sizes||[];
 }
 function renderOptions(){
   const root=$('dynamic-options');root.replaceChildren();
