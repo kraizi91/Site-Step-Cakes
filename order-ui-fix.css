@@ -1,0 +1,217 @@
+/* Step Cakes: accessible cupcake and consistent order screens. */
+/* Draw the cupcake locally instead of depending on an emoji font or network image. */
+#site-preloader .preloader-cupcake {
+  display: block;
+  position: relative;
+  width: clamp(64px, 10vw, 82px);
+  height: clamp(70px, 11vw, 90px);
+  font-size: 0;
+  line-height: 0;
+  color: transparent;
+  background:
+    radial-gradient(circle at 50% 8%, #a44d61 0 6%, transparent 6.5%),
+    radial-gradient(ellipse at 48% 25%, #f4ccd2 0 17%, transparent 18%),
+    radial-gradient(ellipse at 52% 39%, #edb3be 0 29%, transparent 30%),
+    radial-gradient(ellipse at 50% 51%, #e7a4b3 0 41%, transparent 42%);
+  filter: drop-shadow(0 5px 5px rgba(100, 56, 43, .13));
+}
+#site-preloader .preloader-cupcake::after {
+  content: "";
+  position: absolute;
+  width: 76%;
+  height: 43%;
+  left: 12%;
+  bottom: 4%;
+  border-radius: 0 0 14% 14%;
+  clip-path: polygon(0 0, 100% 0, 84% 100%, 16% 100%);
+  background: repeating-linear-gradient(95deg, #b9785d 0 14%, #d49b7c 14% 25%);
+}
+#site-preloader .preloader-brand { font-size: 21px; }
+#site-preloader .preloader-caption { font-size: 12px; color: #74645d; }
+
+/* Match the newly polished set builder without changing the order logic. */
+.config-page main.config-main:not(.set-builder) {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: clamp(28px, 4vw, 64px) clamp(16px, 3.2vw, 44px) clamp(44px, 6vw, 80px);
+  box-sizing: border-box;
+  min-width: 0;
+}
+.config-main:not(.set-builder) .config-intro { max-width: 800px; }
+.config-main:not(.set-builder) .config-intro > small,
+.config-main:not(.set-builder) .config-product small,
+.config-main:not(.set-builder) .config-summary > small {
+  font-size: 12px;
+  letter-spacing: 1.7px;
+  color: #8a515d;
+}
+.config-main:not(.set-builder) .config-intro h1 {
+  font-size: clamp(36px, 4.6vw, 60px);
+  line-height: 1.12;
+}
+.config-main:not(.set-builder) .config-intro p {
+  max-width: 680px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: #695b54;
+}
+.config-main:not(.set-builder) .config-layout,
+.config-main.cart-main .cart-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 390px);
+  gap: clamp(18px, 2.4vw, 32px);
+  align-items: start;
+  min-width: 0;
+}
+.config-main:not(.set-builder) .config-form,
+.config-main:not(.set-builder) .config-summary {
+  padding: clamp(18px, 2.2vw, 30px);
+  border-radius: 12px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+.config-main:not(.set-builder) .config-summary {
+  background: #f5e8e4;
+  border: 1px solid #e5d5ce;
+}
+.config-main:not(.set-builder) .config-summary h2 {
+  font-size: clamp(29px, 2.7vw, 36px);
+  line-height: 1.2;
+  margin: 10px 0 18px;
+}
+.config-main:not(.set-builder) .config-product > div { min-width: 0; }
+.config-main:not(.set-builder) .config-product h2 {
+  font-size: clamp(23px, 2.5vw, 32px);
+  overflow-wrap: anywhere;
+}
+.config-main:not(.set-builder) .config-product img {
+  width: 112px;
+  height: 112px;
+  flex: 0 0 112px;
+  border-radius: 8px;
+}
+.config-main:not(.set-builder) .config-product b { font-size: 18px; }
+.config-main:not(.set-builder) .config-loading { font-size: 15px; line-height: 1.6; color: #695b54; }
+.config-main:not(.set-builder) .summary-row { gap: 6px; padding: 13px 0; overflow-wrap: anywhere; }
+.config-main:not(.set-builder) .summary-row b { font-size: 15px; }
+.config-main:not(.set-builder) .summary-row span { font-size: 14px; line-height: 1.5; color: #695b54; }
+.config-main:not(.set-builder) .summary-price {
+  flex-wrap: wrap;
+  gap: 8px 15px;
+  border-top: 1px solid #deccc4;
+  margin-top: 12px;
+  padding: 18px 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: #695b54;
+}
+.config-main:not(.set-builder) .summary-price span { flex: 1 1 150px; }
+.config-main:not(.set-builder) .summary-price b { font-size: 25px; white-space: nowrap; }
+.config-main:not(.set-builder) .config-summary .btn {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  height: auto;
+  padding: 11px 14px;
+  font: 700 15px/1.4 Manrope, Arial, sans-serif;
+  text-align: center;
+  text-decoration: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-radius: 7px;
+  border: 1px solid #302824;
+}
+.config-main:not(.set-builder) .config-summary a.btn {
+  margin-bottom: 10px;
+  background: transparent;
+  border-color: #a7857d;
+  color: #604b43;
+}
+.config-main:not(.set-builder) .config-summary a.btn:hover {
+  background: #fff8f4;
+  color: #302824;
+}
+.config-main:not(.set-builder) .config-summary > p {
+  color: #695b54;
+  font-size: 14px;
+  line-height: 1.6;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+}
+.config-main:not(.set-builder) .section-title h3 { font-size: clamp(22px, 2.3vw, 27px); }
+.config-main:not(.set-builder) .section-title p,
+.config-main:not(.set-builder) .config-disclaimer,
+.config-main:not(.set-builder) .field-label,
+.config-main:not(.set-builder) .form-grid label,
+.config-main:not(.set-builder) .consent-row {
+  font-size: 15px;
+  line-height: 1.6;
+  color: #695b54;
+}
+.config-main:not(.set-builder) .choice {
+  min-height: 44px;
+  padding: 10px 14px;
+  font-size: 15px;
+  line-height: 1.4;
+  border-radius: 6px;
+}
+.config-main:not(.set-builder) .design-choice b,
+.config-main:not(.set-builder) .dynamic-option span { font-size: 15px; }
+.config-main:not(.set-builder) .design-choice small,
+.config-main:not(.set-builder) .dynamic-option small { font-size: 13px; line-height: 1.45; }
+.config-main:not(.set-builder) .dynamic-option { min-height: 44px; align-items: center; }
+.config-main:not(.set-builder) .form-grid input,
+.config-main:not(.set-builder) .form-grid select,
+.config-main:not(.set-builder) .config-section textarea,
+.config-main:not(.set-builder) .dynamic-option-list input[type="number"],
+.config-main:not(.set-builder) .dynamic-option-list textarea,
+.config-main:not(.set-builder) .flavor-pack-label select,
+.config-main:not(.set-builder) .flavor-custom-total {
+  font-size: 16px;
+  min-height: 44px;
+  max-width: 100%;
+  box-sizing: border-box;
+  border-radius: 6px;
+}
+.config-main:not(.set-builder) .flavor-quantity-row,
+.config-main:not(.set-builder) .flavor-pack-label,
+.config-main:not(.set-builder) .flavor-total,
+.config-main:not(.set-builder) .flavor-minimum-note { font-size: 15px; line-height: 1.5; }
+.config-main:not(.set-builder) .flavor-surcharge { font-size: 13px; }
+.config-main:not(.set-builder) .flavor-quantity-row input { min-height:44px; width: 76px; flex-shrink:0; font-size:16px; }
+.config-main:not(.set-builder) .cart-item-copy { min-width: 0; overflow-wrap: anywhere; }
+.config-main:not(.set-builder) .cart-item-copy h3 { font-size: 18px; }
+.config-main:not(.set-builder) .cart-item-copy p,
+.config-main:not(.set-builder) .cart-item-copy ul { font-size: 15px; line-height: 1.6; }
+.config-main:not(.set-builder) .cart-remove { font-size: 14px; min-height: 44px; }
+.config-main:not(.set-builder) .vk-after-submit { font-size: 15px; border-radius: 7px; }
+
+.config-main:not(.set-builder) .config-summary .btn:focus-visible,
+.config-main:not(.set-builder) .choice:focus-visible,
+.config-main:not(.set-builder) .cart-remove:focus-visible {
+  outline: 3px solid #995765;
+  outline-offset: 3px;
+}
+@media(max-width: 960px) {
+  .config-main:not(.set-builder) .config-layout,
+  .config-main.cart-main .cart-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .config-main:not(.set-builder) .config-summary { position: static; order: 2; width: 100%; }
+  .config-main:not(.set-builder) .config-form { order: 1; }
+}
+@media(max-width: 480px) {
+  .config-page main.config-main:not(.set-builder) { padding: 26px 12px 42px; }
+  .config-main:not(.set-builder) .config-intro p { font-size:16px; }
+  .config-main:not(.set-builder) .config-form,
+  .config-main:not(.set-builder) .config-summary { padding:16px; }
+  .config-main:not(.set-builder) .config-product { gap: 12px; }
+  .config-main:not(.set-builder) .config-product img { width:75px; height:75px; flex-basis:75px; }
+  .config-main:not(.set-builder) .config-product h2 { font-size: 22px; }
+  .config-main:not(.set-builder) .choice { padding: 10px 8px; font-size: 14px; }
+  .config-main:not(.set-builder) .summary-price { font-size: 14px; }
+  .config-main:not(.set-builder) .summary-price span { flex-basis: 130px; }
+  .config-main:not(.set-builder) .cart-item { grid-template-columns: minmax(0,1fr); }
+  .config-main:not(.set-builder) .flavor-quantity-row input { width:64px; padding:8px 4px; }
+}
